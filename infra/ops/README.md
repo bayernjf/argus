@@ -7,13 +7,32 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 
 | 容器 | 作用 | 端口（仅 127.0.0.1） |
 |---|---|---|
-| `otel-collector` | 收 OTLP（4317 gRPC / 4318 HTTP）、批处理、scrape 六个 Tier0 服务指标、转发 | 4317 / 4318 |
+| `otel-collector` | 收 OTLP（4317 gRPC / 4318 HTTP）、批处理、scrape 十个 Tier0 服务指标、转发 | 4317 / 4318 |
 | `tempo` | 本地 trace 存储（monolithic，磁盘卷 `tempo-data`，保留 7 天） | 3200 查询 API |
 | `prometheus` | 本地指标后端（scrape collector 的 exporter），磁盘卷 `prometheus-data` | 9090 |
 | `grafana` | 看板（数据源置备指向 Prometheus + Tempo），磁盘卷 `grafana-data` | 3001 |
 
 全部容器接入既有的 `tier0-net`，业务容器用服务名 `otel-collector:4317/4318` 上报；
 主机进程用 `http://127.0.0.1:4318`。
+
+## 值班入口（2026-12-01 起）
+
+- **看板**：`http://127.0.0.1:3001/d/tier0-overview`（admin/admin，或 env 覆盖）。
+  首屏是「全局健康 / 异常」行：10 个服务 `up` 表格、不可用数、全局 5xx、活跃
+  Run/在途分支、累计 USD 成本、最近 Trace；下方 10 个服务行默认折叠，`Service`
+  变量可只保留单个服务。
+- **Runbook**：`docs/runbook.md`，看板顶部 `Tier0 Runbook`、每个服务面板的
+  Runbook / Explore traces 链接都指向对应锚点。
+- **告警**：`grafana/provisioning/alerting/rules.yml` 共 8 条（`tier0-service-down`
+  + agent-world/loom 的 5xx 与 P95 + Run 失败率 + zeus 队列 + ops-console 通知失败）。
+  每条带 `service`/`severity` 标签和 `runbook_url`/`threshold` 注解；`NoData` 不触发。
+  改规则后必须 `docker compose restart grafana`，改看板 JSON 10s 热加载。
+- **发布标注**：`./scripts/mark-deploy.sh <service> <version>` 调 Grafana
+  `/api/annotations` 写 `deploy` 标签，看板 `Deployments` 图层显示。
+- **验收**：`curl -u admin:admin http://127.0.0.1:3001/api/health`；Prometheus
+  `up{exported_job=...}` 全部为 1（当前快照 agent-ops 为 0，daemon 未运行属已知状态）；
+  Grafana `/api/v1/provisioning/alert-rules` 返回 8 条。
+
 
 ## 仓库与状态（2026-11-15）
 
@@ -88,7 +107,7 @@ cd ~/000mycodes/observability
   （宿主 3000 被占用），管理员口令默认可经 `GRAFANA_ADMIN_PASSWORD` 覆盖。
   访问 `http://127.0.0.1:3001`（admin / admin，或按 env 覆盖值）。
 - 阶段 6（**2026-11-15 完成**）：Grafana 内置告警（unified alerting，无需额外
-  Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`）：
+  Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`；2026-12-01 扩为 8 条，见「值班入口」）：
   ① agent-world `/metrics` 抓取失败（up=0，critical）② 5xx 速率异常（warning）
   ③ Run 失败率异常（warning）。接触点（`contact-points.yml`）为单一 webhook，默认
   指向本地 loopback 假接收端 `scripts/fake-alert-receiver.mjs`（:9099），真实外部渠道

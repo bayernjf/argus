@@ -38,3 +38,23 @@
 
 - 值班主入口是 Grafana 总览还是 ops-console？若是 ops-console，Grafana 应作为深挖入口，OB-01 的分组可按“异常优先”而非“服务平铺”。
 - 告警是否允许按服务复制规则？若服务数量继续增长，应抽规则模板/生成器，避免 10 份手写 YAML。
+
+## 修复记录（2026-12-02）
+
+| 编号 | 状态 | 实现 | 运行时验收 |
+|---|---|---|---|
+| OB-01 | 完成 | 看板重构为「全局健康 / 异常」展开行 + 10 个默认折叠服务 row；全局行含 10 服务 `up` 表、不可用数、5xx、活跃 Run/在途分支、USD 成本、最近 Trace | 1440×1000 首屏可见全部 10 个服务健康状态；展开 zeus 行后 6 个 panel 在行下正常渲染 |
+| OB-02 | 完成 | `Service` custom 变量，`All` 为 10 服务正则；所有服务查询改用 `exported_job=~"$service"` | `?var-service=zeus` 下健康表只剩 zeus，5xx/成本/活跃按 zeus 求值 |
+| OB-03 | 完成 | 看板顶部 `Tier0 Runbook` / `Open ops-console` / `Explore traces`；每个服务面板带 Runbook 与服务锚点，首个面板带 Explore traces；新增 `docs/runbook.md` 10 服务排障入口 | 链接 URL 指向 `docs/runbook.md#agent-world` 等真实标题锚点；ops-console 链接改为实际运行端口 3022 |
+| OB-04 | 完成（范围内） | 告警从 3 条扩到 8 条：服务不可达、agent-world/loom 的 5xx 与 P95、Run 失败率、zeus 队列、ops-console failed 通知；统一 `service`/`severity` 标签与 `runbook_url`/`threshold` 注解 | Grafana `/api/v1/provisioning/alert-rules` 返回 8 条；Prometheus 逐条求值成功；`tier0-service-down` 因 agent-ops up=0 进入 active |
+| OB-05 | 完成 | 看板「Tier0 服务健康」与「不可用服务数」统一用 `up{exported_job=~"$service"}`；`tier0-service-down` 同源 `count(up==0)`，并单列 collector 抓取失败 | 看板 10 服务状态与 `up` 一致：agent-ops 0、其余 1；告警 active 与看板一致，不再用 agent-world 的 `http_requests_total` 兜底造成「绿但告警」 |
+| OB-06 | 完成 | loom 延迟 panel 由秒换算为 ms，标题改 `P50/P90/P99 (ms)`；金额 panel 保留 CNY/USD 分币种；每 panel 增加 description（口径/单位/窗口） | 全部 Prometheus 指标 panel 的查询在 Prometheus instant query 求值成功（TraceQL 单独校验）；全局成本表达式修复空向量串联，当前读出 0.884965 USD |
+| OB-07 | 完成 | dashboard annotation `Deployments` 按 `deploy` 标签；新增 `scripts/mark-deploy.sh` | 实际写入 annotation id 87（tags `deploy,observability,2026-12-01`），`/api/annotations?dashboardUID=tier0-overview` 可读回 |
+
+### 保留与边界
+
+- `agent-ops` 当前为宿主 daemon 未运行，`up=0` 是真实状态；未为通过验收而启动它。因此 `tier0-service-down` 在本次验收中为 active，这是看板/告警同源后的正确结果。
+- HTTP 5xx/延迟告警只覆盖 agent-world 与 loom-backend，因为当前只有这两个服务暴露 `http_requests_total` 与 HTTP histogram；其余 7 个服务只有 `*_up` 与业务指标，未伪造不存在的 HTTP 规则。
+- `tier0-ops-notify-failed` 在验收时读到 44 条 failed 通知（历史累计），规则处于 Pending→将触发；这是真实业务积压，不是测试数据。
+- 最近 Trace 面板当前显示 No data。Tempo `/api/search` 用同一 TraceQL 能返回最近 6 小时 20 条 trace；Grafana 11.4 内置 tempo 后端对 `queryType: traceql/traceqlSearch` 报 `unsupported query type`，属 datasource plugin 兼容问题，本轮未升级/替换插件。`Explore traces` 链接与 Tempo API 仍可用。
+- 看板未做移动端专用布局；Grafana 自身在窄屏会横向滚动，本次验收按 1440×1000 值班桌面。
