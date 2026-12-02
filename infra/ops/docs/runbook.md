@@ -85,11 +85,21 @@ curl -fsS http://127.0.0.1:3001/api/health
 - Grafana 左侧 `Explore` → Tempo → 按 `service.name` 查询；时间窗与告警对齐。
 - Tempo API：`curl 'http://127.0.0.1:3200/api/search?tags=service.name%3Dzeus'`。
 - 没有 trace 但指标正常：查服务的 `OTEL_EXPORTER_OTLP_ENDPOINT` 是否指向 `http://127.0.0.1:4318` 或 `otel-collector:4318`。
+- 看板 panel 8「最近 Trace（按服务）」是 table 面板，直接走 Tempo 前端 TraceQL；Trace ID 列可点开 Explore trace 视图。`traces` 面板在 Grafana 11.4 走 backend QueryData，当前 Tempo 后端不支持 TraceQL search，不要改回 `traces`。
 
+## HTTP 探针
+
+`blackbox` 容器（`prom/blackbox-exporter:v0.25.0`）按 `prometheus.yml` 的 `blackbox-http` job 探测 10 个 Tier0 服务的 `/metrics`：
+
+- `probe_success`：1=HTTP 2xx，0=连接失败/非 200。
+- `probe_http_status_code`：实际 HTTP 状态码。
+- `probe_duration_seconds`：从 Prometheus 到目标 `/metrics` 的端到端耗时。
+
+看板 panel 90「HTTP 探针（全服务）」按 `service` 展示三项指标。排查顺序：先 `curl -v http://<service>:<port>/metrics`，再查 `docker logs blackbox` 与 `docker exec blackbox wget -qO- http://host.docker.internal:3737/metrics`（agent-ops 宿主 daemon 场景）。
 
 ## 告警规则（2026-12-01）
 
-告警文件 `grafana/provisioning/alerting/rules.yml`，共 8 条；改完必须
+告警文件 `grafana/provisioning/alerting/rules.yml`，共 11 条；改完必须
 `docker compose restart grafana`。每条规则都带 `service`、`severity`、`runbook_url`
 和 `dashboard_url` 标签/注解。
 
@@ -103,9 +113,11 @@ curl -fsS http://127.0.0.1:3001/api/health
 | `tier0-run-failed-spike` | agent-world | Run 失败率 > 50% | 5m |
 | `tier0-zeus-queue-backlog` | zeus | 队列深度 > 10 | 5m |
 | `tier0-ops-notify-failed` | ops-console | failed 通知 > 0 | 5m |
+| `tier0-http-probe-down` | 按 `service` | `probe_success == 0`（HTTP 探针失败） | 1m |
+| `tier0-http-probe-5xx` | 按 `service` | `probe_http_status_code >= 500` | 2m |
+| `tier0-http-probe-slow` | 按 `service` | `probe_duration_seconds > 3` | 5m |
 
-只有 agent-world 与 loom-backend 暴露 HTTP histogram，因此 5xx/延迟规则只覆盖这两项；
-其余服务以 `up` + 业务积压指标为主。`NoData` 不触发，避免无流量时误报。
+应用内 5xx/逐路由延迟仍只覆盖 agent-world 与 loom-backend（只有这两项有 `http_requests_total` / HTTP histogram）；其余 8 个服务由 blackbox `/metrics` 探针覆盖可用性、状态码与端到端耗时，不伪造逐路由 5xx 速率。`NoData` 不触发，避免无流量时误报。
 
 ### 发布标注
 

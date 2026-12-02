@@ -267,3 +267,78 @@ groups:
           threshold: "sum(ops_console_notify_deliveries{status=\"failed\"}) > 0"
           runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=ops-console"
+
+      - uid: tier0-http-probe-down
+        title: Tier0 HTTP 探针失败
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service) (probe_success{job="blackbox-http"} == bool 0)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} HTTP 探针失败（/metrics 非 200 或连接失败）"
+          threshold: "probe_success < 1，持续 1m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-http-probe-5xx
+        title: Tier0 HTTP 探针返回 5xx
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service) (probe_http_status_code{job="blackbox-http"} >= bool 500)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} /metrics 返回 5xx"
+          threshold: "probe_http_status_code >= 500，持续 2m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-http-probe-slow
+        title: Tier0 HTTP 探针延迟超阈值
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service) (probe_duration_seconds{job="blackbox-http"} > bool 3)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} HTTP 探针耗时 > 3s"
+          threshold: "probe_duration_seconds > 3，持续 5m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"

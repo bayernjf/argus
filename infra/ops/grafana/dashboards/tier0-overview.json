@@ -500,7 +500,13 @@
         "y": 13
       },
       "id": 8,
-      "options": {},
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
       "targets": [
         {
           "datasource": {
@@ -509,19 +515,33 @@
           },
           "queryType": "traceql",
           "query": "{ resource.service.name =~ \"$service\" }",
-          "refId": "A"
+          "refId": "A",
+          "limit": 20
         }
       ],
       "title": "最近 Trace（按服务）",
-      "type": "traces",
-      "description": "TraceQL 按 service.name 过滤；service 变量选择单个服务时只显示该服务。",
+      "type": "table",
+      "description": "Tempo TraceQL 直查，按开始时间倒序；Trace ID 可点开 Explore trace 视图。",
       "links": [
         {
           "title": "Runbook / Trace 入口",
           "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#trace",
           "targetBlank": true
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "collapsed": true,
@@ -4142,6 +4162,122 @@
           "targetBlank": true
         }
       ]
+    },
+    {
+      "id": 90,
+      "type": "table",
+      "title": "HTTP 探针（全服务）",
+      "description": "Blackbox 探测各服务 /metrics；覆盖 10 个 Tier0 服务的 HTTP 可用性、状态码与端到端耗时。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (service) (probe_success{job=\"blackbox-http\",service=~\"$service\"})",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (service) (probe_duration_seconds{job=\"blackbox-http\",service=~\"$service\"})",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (service) (probe_http_status_code{job=\"blackbox-http\",service=~\"$service\"})",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "service",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "通过",
+              "Value #B": "耗时(s)",
+              "Value #C": "HTTP 状态"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "通过"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "失败",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "通过",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "refresh": "30s",

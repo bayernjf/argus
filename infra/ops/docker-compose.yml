@@ -48,6 +48,19 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: blackbox
+    command:
+      - "--config.file=/etc/blackbox/blackbox.yml"
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus

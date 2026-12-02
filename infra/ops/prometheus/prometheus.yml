@@ -1,8 +1,8 @@
 # Prometheus — the local metrics backend (OTel plan phase 4).
 #
-# It scrapes the collector's Prometheus exporter (port 8889); the collector in
-# turn scrapes agent-world's /metrics. Single metrics backend for the stack,
-# no external dial-out.
+# It scrapes the collector's Prometheus exporter (port 8889) and runs blackbox
+# HTTP probes against all ten Tier0 services. Single metrics backend for the
+# stack, no external dial-out.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -11,3 +11,39 @@ scrape_configs:
   - job_name: otel-collector
     static_configs:
       - targets: ["otel-collector:8889"]
+
+  # Blackbox HTTP probes. One probe per Tier0 service, each against the
+  # already-exposed /metrics endpoint; `service` stays a stable label while
+  # `instance` keeps the full target URL for drill-down.
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://agent-world:8791/metrics"]
+        labels: { service: agent-world }
+      - targets: ["http://backend:8000/metrics"]
+        labels: { service: loom-backend }
+      - targets: ["http://atlas:8000/metrics"]
+        labels: { service: atlas }
+      - targets: ["http://zeus:8787/metrics"]
+        labels: { service: zeus }
+      - targets: ["http://commerce-os:8787/metrics"]
+        labels: { service: commerce-os }
+      - targets: ["http://growth-os:8788/metrics"]
+        labels: { service: growth-os }
+      - targets: ["http://model-hub:8791/metrics"]
+        labels: { service: model-hub }
+      - targets: ["http://orchestrator:8790/metrics"]
+        labels: { service: growth-agent }
+      - targets: ["http://ops-console:3022/metrics"]
+        labels: { service: ops-console }
+      - targets: ["http://host.docker.internal:3737/metrics"]
+        labels: { service: agent-ops }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

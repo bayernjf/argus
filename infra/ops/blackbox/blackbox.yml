@@ -1,0 +1,12 @@
+# Blackbox exporter — HTTP-level probes for every Tier0 service.
+# The probe target is /metrics: all ten services already expose it to the
+# OTel collector, so it proves the HTTP listener is accepting requests without
+# inventing a new health endpoint per repo. A 2xx response is required; 5xx
+# and connection failures both surface as probe_success=0.
+modules:
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200]
