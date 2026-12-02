@@ -57,10 +57,10 @@
 - **HTTP 探针**：新增 `blackbox` 容器（`prom/blackbox-exporter:v0.25.0`）与 `prometheus.yml` 的 `blackbox-http` job，探测 10 个 Tier0 服务的 `/metrics`，输出 `probe_success`、`probe_http_status_code`、`probe_duration_seconds`；新增看板 panel 90「HTTP 探针（全服务）」与 3 条告警。10 个探针 target 全部 `up`，其中 agent-ops 因宿主 daemon 未运行而 `probe_success=0`，与 `up=0` 一致。
 - **验收**：`docker compose config -q` 通过；Prometheus `blackbox-http` 10 个 target 均被 scrape；Grafana 看板 43 panel；`/api/v1/provisioning/alert-rules` 11 条；`tier0-http-probe-down` 对 agent-ops firing。
 
-### 保留与边界
+### 历史保留与当前边界
 
 - `agent-ops` 当前为宿主 daemon 未运行，`up=0` 是真实状态；未为通过验收而启动它。因此 `tier0-service-down` 在本次验收中为 active，这是看板/告警同源后的正确结果。
-- 应用内 5xx/逐路由延迟仍只覆盖 agent-world 与 loom-backend，因为当前只有这两个服务暴露 `http_requests_total` 与 HTTP histogram；其余 8 个服务新增 blackbox exporter 的 `/metrics` HTTP 探针，覆盖可用性、状态码与端到端耗时，不伪造逐路由 5xx 速率。
+- 应用内 5xx 仍只覆盖 agent-world 与 loom-backend，因为当前只有这两个服务暴露 `http_requests_total` 与 HTTP histogram；其余 8 个服务的应用内 RED 尚未补齐。第七轮新增的 `blackbox-route` 用边缘合成探针覆盖 9 个在跑服务的 18 条关键读路径，能发现路由级 5xx/超时，但不是应用内真实流量。
 - `tier0-ops-notify-failed` 在验收时读到 44 条 failed 通知（历史累计），规则处于 Pending→将触发；这是真实业务积压，不是测试数据。
 - 最近 Trace 面板已从 `traces` 面板改为 `table` 面板，直接走 Tempo 前端 TraceQL 查询；Trace ID 带 Grafana 内置 internal link，可点开 Explore trace 视图。`traces` 面板在 Grafana 11.4 走 backend QueryData，而该实例的 Tempo 后端只支持 traceId/serviceMap，对 `traceql/traceqlSearch/search` 全部返回 `unsupported query type`；未升级 Grafana，也未伪造数据。
 - 看板未做移动端专用布局；Grafana 自身在窄屏会横向滚动，本次验收按 1440×1000 值班桌面。（已由第七轮收口：新增 `tier0-mobile` 单列看板，390×844 实测。）
