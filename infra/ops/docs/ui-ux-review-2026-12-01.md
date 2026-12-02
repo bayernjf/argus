@@ -63,4 +63,13 @@
 - 应用内 5xx/逐路由延迟仍只覆盖 agent-world 与 loom-backend，因为当前只有这两个服务暴露 `http_requests_total` 与 HTTP histogram；其余 8 个服务新增 blackbox exporter 的 `/metrics` HTTP 探针，覆盖可用性、状态码与端到端耗时，不伪造逐路由 5xx 速率。
 - `tier0-ops-notify-failed` 在验收时读到 44 条 failed 通知（历史累计），规则处于 Pending→将触发；这是真实业务积压，不是测试数据。
 - 最近 Trace 面板已从 `traces` 面板改为 `table` 面板，直接走 Tempo 前端 TraceQL 查询；Trace ID 带 Grafana 内置 internal link，可点开 Explore trace 视图。`traces` 面板在 Grafana 11.4 走 backend QueryData，而该实例的 Tempo 后端只支持 traceId/serviceMap，对 `traceql/traceqlSearch/search` 全部返回 `unsupported query type`；未升级 Grafana，也未伪造数据。
-- 看板未做移动端专用布局；Grafana 自身在窄屏会横向滚动，本次验收按 1440×1000 值班桌面。
+- 看板未做移动端专用布局；Grafana 自身在窄屏会横向滚动，本次验收按 1440×1000 值班桌面。（已由第七轮收口：新增 `tier0-mobile` 单列看板，390×844 实测。）
+
+### 第七轮收口：逐路由探针 + 移动看板（2026-12-02）
+
+- **逐路由探针**：`blackbox` 新增 `http_route` 模块与 `blackbox-route` job，探测 9 个在跑服务的 18 条关键读路径（每服务 health + read 各一条）；200/401/403 视为通过，401/403 是预期鉴权，5xx/连接失败才失败。Panels 90/91 用 `labelsToFields + merge` 合并标签列，panel 91 展示服务/路由/通过/耗时/HTTP 状态；新增 `tier0-route-probe-down/5xx/slow` 三条告警。
+- **移动看板**：新增 `tier0-mobile`（6 面板单列：不可用服务、路由失败数、全局 5xx、服务健康、逐路由状态、值班入口），390×844 实测无 `No data`、无横向整页滚动；桌面总览顶部加「移动值班视图」链接。
+- **实测**：`blackbox-route` 18 个 target 全部 `probe_success=1`（18/18）；状态码 200×13、401×5，均符合预期；Grafana 看板 API 可读回 panel 91 与 mobile 6 面板；告警 API 返回 14 条，三条新规则 `health=ok`、`state=inactive`；overview 底部与 mobile 390px 截图均无 `pageerror`。
+- **口径边界（不掩盖）**：逐路由指标来自边缘合成探针，不等于应用内真实流量 5xx 速率；真实应用内 RED 仍只有 agent-world、loom-backend 两服务，其余 8 个服务没有 `http_requests_total` / HTTP histogram。本轮把「逐路由覆盖」做到可观测、可告警，但不把 `probe_*` 冒充业务请求量。
+
+- **提交**：`feat(obs): add per-route probes and mobile dashboard`。

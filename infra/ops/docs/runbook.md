@@ -97,9 +97,22 @@ curl -fsS http://127.0.0.1:3001/api/health
 
 看板 panel 90「HTTP 探针（全服务）」按 `service` 展示三项指标。排查顺序：先 `curl -v http://<service>:<port>/metrics`，再查 `docker logs blackbox` 与 `docker exec blackbox wget -qO- http://host.docker.internal:3737/metrics`（agent-ops 宿主 daemon 场景）。
 
+### 逐路由探针（2026-12-02）
+
+`blackbox-route` job 用 `http_route` 模块探测 9 个在跑服务的关键读路径（每服务
+health + read 两条，共 18 条）：`probe_success`、`probe_http_status_code`、
+`probe_duration_seconds` 都带 `service` 与 `route` 标签。200/401/403 都算通过：
+401/403 是预期鉴权挑战，只有 5xx 或连接失败才失败。看板 panel 91 与移动看板
+「逐路由探针」按 `service + route` 展示；agent-ops daemon 未运行时只保留既有
+`/metrics` 探针，不额外制造路由失败告警。
+
+**口径边界**：这是边缘合成探针——它能证明某条路由当前返回 5xx/超时，但不等于
+应用内真实用户流量的 5xx 速率；真实逐路由 RED 仍只有 agent-world、loom-backend
+（暴露 `http_requests_total` 与 histogram）。不要用 `probe_*` 冒充业务请求量。
+
 ## 告警规则（2026-12-01）
 
-告警文件 `grafana/provisioning/alerting/rules.yml`，共 11 条；改完必须
+告警文件 `grafana/provisioning/alerting/rules.yml`，共 14 条；改完必须
 `docker compose restart grafana`。每条规则都带 `service`、`severity`、`runbook_url`
 和 `dashboard_url` 标签/注解。
 
@@ -116,8 +129,14 @@ curl -fsS http://127.0.0.1:3001/api/health
 | `tier0-http-probe-down` | 按 `service` | `probe_success == 0`（HTTP 探针失败） | 1m |
 | `tier0-http-probe-5xx` | 按 `service` | `probe_http_status_code >= 500` | 2m |
 | `tier0-http-probe-slow` | 按 `service` | `probe_duration_seconds > 3` | 5m |
+| `tier0-route-probe-down` | 按 `service,route` | `probe_success == 0`（逐路由探针失败） | 2m |
+| `tier0-route-probe-5xx` | 按 `service,route` | `probe_http_status_code >= 500` | 1m |
+| `tier0-route-probe-slow` | 按 `service,route` | `probe_duration_seconds > 2` | 5m |
 
-应用内 5xx/逐路由延迟仍只覆盖 agent-world 与 loom-backend（只有这两项有 `http_requests_total` / HTTP histogram）；其余 8 个服务由 blackbox `/metrics` 探针覆盖可用性、状态码与端到端耗时，不伪造逐路由 5xx 速率。`NoData` 不触发，避免无流量时误报。
+应用内真实流量 5xx/逐路由 RED 仍只覆盖 agent-world 与 loom-backend（只有这两项有
+`http_requests_total` / HTTP histogram）；其余 8 个服务现由 blackbox `/metrics`
+探针 + `blackbox-route` 关键读路径探针覆盖可用性、状态码与端到端耗时。边缘探针
+不伪造应用内真实 5xx 速率，口径见上节。`NoData` 不触发，避免无流量时误报。
 
 ### 发布标注
 

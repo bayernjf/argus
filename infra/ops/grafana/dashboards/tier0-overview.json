@@ -74,6 +74,17 @@
       "tags": [],
       "includeVars": false,
       "keepTime": false
+    },
+    {
+      "title": "移动值班视图",
+      "url": "/d/tier0-mobile",
+      "targetBlank": false,
+      "type": "link",
+      "icon": "mobile",
+      "asDropdown": false,
+      "tags": [],
+      "includeVars": false,
+      "keepTime": true
     }
   ],
   "panels": [
@@ -4212,11 +4223,19 @@
       ],
       "transformations": [
         {
-          "id": "joinByField",
+          "id": "labelsToFields",
           "options": {
-            "byField": "service",
-            "mode": "outer"
+            "mode": "columns",
+            "keepLabels": [
+              "service",
+              "route",
+              "instance"
+            ]
           }
+        },
+        {
+          "id": "merge",
+          "options": {}
         },
         {
           "id": "organize",
@@ -4225,9 +4244,13 @@
               "Time": true
             },
             "renameByName": {
+              "instance": "目标",
+              "service": "服务",
+              "route": "路由",
               "Value #A": "通过",
               "Value #B": "耗时(s)",
-              "Value #C": "HTTP 状态"
+              "Value #C": "HTTP 状态",
+              "Value": "值"
             }
           }
         }
@@ -4273,6 +4296,192 @@
                     }
                   }
                 ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 91,
+      "type": "table",
+      "title": "逐路由 HTTP 探针（关键读路径）",
+      "description": "Blackbox 对 9 个在跑服务的关键读路径做合成探测（每服务 health + read 两条；agent-ops daemon 未运行时仍由既有 /metrics 探针覆盖）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；agent-world / loom-backend 的应用内指标仍在其服务行。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (service, route) (probe_success{job=\"blackbox-route\",service=~\"$service\"})",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (service, route) (probe_duration_seconds{job=\"blackbox-route\",service=~\"$service\"})",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (service, route) (probe_http_status_code{job=\"blackbox-route\",service=~\"$service\"})",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "keepLabels": [
+              "service",
+              "route",
+              "instance"
+            ]
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "instance": "目标",
+              "service": "服务",
+              "route": "路由",
+              "Value #A": "通过",
+              "Value #B": "耗时(s)",
+              "Value #C": "HTTP 状态",
+              "Value": "值"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "通过"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "失败",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "通过",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP 状态"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "200": {
+                        "text": "200",
+                        "color": "green"
+                      },
+                      "401": {
+                        "text": "401 鉴权",
+                        "color": "yellow"
+                      },
+                      "403": {
+                        "text": "403 鉴权",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 500
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "耗时(s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
               }
             ]
           }

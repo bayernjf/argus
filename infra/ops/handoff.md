@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | OB-01 | 其余 Tier0 服务指标接入 | done | p2 | self | model-hub / growth-agent / ops-console / agent-ops / agent-world 五服务均端到端现测：前四者 `*_up=1` 抓到样本；agent-world `runs_total{status="done"}=1` 经 collector 抓到 | `observability/handoff.md` | 2026-11-27 |
 | OB-02 | 真实告警渠道 | blocked | p1 | owner | owner 提供飞书/微信/Slack webhook，经 `GRAFANA_ALERT_WEBHOOK_URL` 覆盖 | - | 2026-11-22 |
+| OB-03 | 逐路由探针与移动看板 | done | p2 | self | `blackbox-route` 18 条关键读路径 + panel 91 + mobile 看板；三条路由告警 `health=ok` | `observability/docs/ui-ux-review-2026-12-01.md` | 2026-12-02 |
 <!-- /tier0:todos -->
 
 ### 已完成（历史）
@@ -49,6 +50,8 @@
   已端到端现测，四个 `*_up` 均抓到样本。
 
 ## 最近变更 / Recently shipped
+
+- **2026-12-02 · 逐路由探针 + 移动看板**：`blackbox-route` 探测 9 个在跑服务的 18 条 health/read 路径；panel 91「逐路由 HTTP 探针」与 `tier0-mobile`（390px 单列 6 面板）；告警 11 → 14 条（route down/5xx/slow）。实测 18/18 `probe_success=1`，Grafana 三条新规则 `health=ok`。口径：边缘合成探针，不冒充应用内真实流量 5xx；真实 RED 仍只有 agent-world/loom。
 
 - **2026-11-22 · 阶段 9 收口**：commerce-os / growth-os 指标接入集中式栈。
   - commerce-os `GET /metrics` 输出 9 个聚合族；growth-os `GET /metrics` 输出 10 个聚合族；
