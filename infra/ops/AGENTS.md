@@ -12,7 +12,7 @@ Grafana、blackbox exporter，全部本地容器、loopback 绑定、稳态零�
 4. 值班/故障处理：`docs/runbook.md`。
 5. 全局规范：
    - 文档：`../bayjf/docs/DOC-CONVENTION.md`
-   - Git / 提交：`../bayjf/docs/GIT-CONVENTION.md`
+   - Git / 提交：优先读本地 `../bayjf/docs/GIT-CONVENTION.md`；远程/CI 兜底读 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)。
    - Tier：`../bayjf/docs/PROJECT-TIER-CONVENTION.md`
 
 ## 硬约束
