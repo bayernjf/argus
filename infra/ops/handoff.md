@@ -3,13 +3,13 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。完成一项改 `[x]`，并在“最近变更 / Recently shipped”留证据。
-> 最近同步：2026-11-22
+> 最近同步：2026-12-03
 
 <!-- tier0:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
 |---|---|---|---|---|---|---|---|
 | OB-01 | 其余 Tier0 服务指标接入 | done | p2 | self | model-hub / growth-agent / ops-console / agent-ops / agent-world 五服务均端到端现测：前四者 `*_up=1` 抓到样本；agent-world `runs_total{status="done"}=1` 经 collector 抓到 | `observability/handoff.md` | 2026-11-27 |
-| OB-02 | 真实告警渠道 | blocked | p1 | owner | owner 提供飞书/微信/Slack webhook，经 `GRAFANA_ALERT_WEBHOOK_URL` 覆盖 | - | 2026-11-22 |
+| OB-02 | 真实告警渠道 | planned | p3 | owner | 后置：当前 Grafana 默认本地假 sink；owner 后续提供飞书/微信/Slack webhook 覆盖 `GRAFANA_ALERT_WEBHOOK_URL` | `docker-compose.yml` 本地假 sink | 2026-12-03 |
 | OB-03 | 逐路由探针与移动看板 | done | p2 | self | `blackbox-route` 18 条关键读路径 + panel 91 + mobile 看板；三条路由告警 `health=ok` | `observability/docs/ui-ux-review-2026-12-01.md` | 2026-12-02 |
 <!-- /tier0:todos -->
 
