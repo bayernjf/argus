@@ -1,4 +1,4 @@
-# handoff — Argus
+# Handoff — argus
 
 - 更新日期：2026-11-22
 - 复核：2026-12-01 核对分支 `dev`、`origin/dev..HEAD` = 0、`origin/main..HEAD` = 0；最新提交 `93893c9`（11-26，todo register）；M4 结论未变
@@ -18,6 +18,16 @@
 | AR-03 | 窗口关闭 / 显示器休眠等边界修复 | planned | p3 | self | 按实际遇到的问题再修；按需项，不按 blocker 计 | `handoff.md` 下一步 | 2026-12-03 |
 | AR-04 | 待拍板：SLA / 多显示器 / App Store / 正式名称 | planned | p3 | owner | 逐项拍板；后置 | `handoff.md` 待拍板 | 2026-12-03 |
 <!-- /tier:todos -->
+
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
 
 ## 当前状态
 
