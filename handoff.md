@@ -1,4 +1,4 @@
-# handoff — Argus
+# Handoff — argus
 
 - 更新日期：2026-11-22
 - 复核：2026-12-01 核对分支 `dev`、`origin/dev..HEAD` = 0、`origin/main..HEAD` = 0；最新提交 `93893c9`（11-26，todo register）；M4 结论未变
@@ -8,16 +8,26 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。
-> 最近同步：2026-12-01
+> 最近同步：2026-12-03
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
 |---|---|---|---|---|---|---|---|
-| AR-01 | 真实使用观察与误报/漏报收集 | open | p2 | self | 按实际客户端加 Profile，持续收集误报/漏报 | `handoff.md` 下一步 | 2026-11-22 |
-| AR-02 | M5 签名 / 公证 / 分发 | planned | p2 | self | 继续冻结；需要第二台机器或他人使用时再开 | `handoff.md` 下一步 | 2026-11-22 |
-| AR-03 | 窗口关闭 / 显示器休眠等边界修复 | open | p3 | self | 按实际遇到的问题再修 | `handoff.md` 下一步 | 2026-11-22 |
-| AR-04 | 待拍板：SLA / 多显示器 / App Store / 正式名称 | planned | p2 | owner | 逐项拍板 | `handoff.md` 待拍板 | 2026-11-22 |
+| AR-01 | 真实使用观察与误报/漏报收集 | planned | p3 | self | 按实际客户端加 Profile，持续收集误报/漏报；观察项，不按 blocker 计 | `handoff.md` 下一步 | 2026-12-03 |
+| AR-02 | M5 签名 / 公证 / 分发 | planned | p3 | self | 继续冻结；需要第二台机器或他人使用时再开 | `handoff.md` 下一步 | 2026-12-03 |
+| AR-03 | 窗口关闭 / 显示器休眠等边界修复 | planned | p3 | self | 按实际遇到的问题再修；按需项，不按 blocker 计 | `handoff.md` 下一步 | 2026-12-03 |
+| AR-04 | 待拍板：SLA / 多显示器 / App Store / 正式名称 | planned | p3 | owner | 逐项拍板；后置 | `handoff.md` 待拍板 | 2026-12-03 |
 <!-- /tier:todos -->
+
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
 
 ## 当前状态
 
