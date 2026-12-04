@@ -23,7 +23,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
   Run/在途分支、累计 USD 成本、最近 Trace（table，Trace ID 可点开 Explore）；下方
   10 个服务行默认折叠，底部「HTTP 探针（全服务）」表覆盖 10 个服务的探针状态。
   `Service` 变量可只保留单个服务；底部新增「逐路由 HTTP 探针（关键读路径）」，
-  覆盖 9 个在跑服务的 health/read 两条路径（agent-ops daemon 未运行时仍由
+  覆盖 9 个在跑服务的 health/read 两条路径（apollo daemon 未运行时仍由
   `/metrics` 探针覆盖）。
 - **移动值班**：`http://127.0.0.1:3001/d/tier0-mobile`（390px 宽验收，单列 6 面板；
   桌面总览顶部「移动值班视图」可跳转）。
@@ -37,7 +37,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 - **发布标注**：`./scripts/mark-deploy.sh <service> <version>` 调 Grafana
   `/api/annotations` 写 `deploy` 标签，看板 `Deployments` 图层显示。
 - **验收**：`curl -u admin:admin http://127.0.0.1:3001/api/health`；Prometheus
-  `up{exported_job=...}` 全部为 1（当前快照 agent-ops 为 0，daemon 未运行属已知状态）；
+  `up{exported_job=...}` 全部为 1（当前快照 apollo 为 0，daemon 未运行属已知状态）；
   Grafana `/api/v1/provisioning/alert-rules` 返回 14 条；`blackbox-route` 18 个 target
   全部 `probe_success=1`（200/401 均按预期）。
 

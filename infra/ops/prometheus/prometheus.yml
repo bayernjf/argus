@@ -34,12 +34,12 @@ scrape_configs:
         labels: { service: growth-os }
       - targets: ["http://model-hub:8791/metrics"]
         labels: { service: model-hub }
-      - targets: ["http://orchestrator:8790/metrics"]
+      - targets: ["http://execution:8790/metrics"]
         labels: { service: growth-agent }
       - targets: ["http://ops-console:3022/metrics"]
         labels: { service: ops-console }
       - targets: ["http://host.docker.internal:3737/metrics"]
-        labels: { service: agent-ops }
+        labels: { service: apollo }
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -85,9 +85,9 @@ scrape_configs:
         labels: { service: model-hub, route: /healthz, probe: health }
       - targets: ["http://model-hub:8791/pub/v1/models"]
         labels: { service: model-hub, route: /pub/v1/models, probe: read }
-      - targets: ["http://orchestrator:8790/healthz"]
+      - targets: ["http://execution:8790/healthz"]
         labels: { service: growth-agent, route: /healthz, probe: health }
-      - targets: ["http://orchestrator:8790/metrics"]
+      - targets: ["http://execution:8790/metrics"]
         labels: { service: growth-agent, route: /metrics, probe: read }
       - targets: ["http://ops-console:3022/healthz"]
         labels: { service: ops-console, route: /healthz, probe: health }

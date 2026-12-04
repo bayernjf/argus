@@ -27,7 +27,7 @@ groups:
               expr: |
                 (
                   (
-                    count(up{exported_job=~"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console|agent-ops"} == 0)
+                    count(up{exported_job=~"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console|apollo"} == 0)
                     or vector(0)
                   )
                   +
