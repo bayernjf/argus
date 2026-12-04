@@ -1,0 +1,21 @@
+name: CI (Ops)
+
+on:
+  push:
+    paths:
+      - 'infra/ops/**'
+      - '.github/workflows/ops.yml'
+  pull_request:
+    paths:
+      - 'infra/ops/**'
+      - '.github/workflows/ops.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose
+        run: docker compose -f infra/ops/docker-compose.yml config --quiet
