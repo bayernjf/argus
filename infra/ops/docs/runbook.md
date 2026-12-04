@@ -47,13 +47,13 @@ curl -fsS http://127.0.0.1:3001/api/health
 ## commerce-os
 
 - 指标：`commerce_up`、`commerce_orders{state}`、`commerce_gross_amount{currency}`、`commerce_net_amount{currency}`、退款族。
-- 排查：`cd ~/000mycodes/commerce-os && docker compose logs --tail=100 commerce-os`；先 `/api/health`，再查订单状态与支付回调。
+- 排查：`cd ~/000mycodes/commerce && docker compose logs --tail=100 growth-os`；先 `/api/health`，再查订单状态与支付回调。
 - 常见动作：金额异常先对账 `commerce_*_amount` 与订单表；不要手工改订单状态。
 
 ## growth-os
 
 - 指标：`growth_up`、`growth_leads{status}`、`growth_lead_followups{state}`、`growth_campaigns`、`growth_outreach_drafts{status}`、`growth_research_reports`。
-- 排查：`cd ~/000mycodes/growth-os && docker compose logs --tail=100 growth-os`；用 `npm run review -- list` 看待审 insight，`healthz` 含 DB/迁移/search 状态。
+- 排查：`cd ~/000mycodes/commerce && docker compose logs --tail=100 growth-os`；用 `npm run review -- list` 看待审 insight，`healthz` 含 DB/迁移/search 状态。
 - 常见动作：在线搜索 422 先查 `GROWTH_SEARCH_BASE_URL/API_KEY`；不要切到 offline 冒充在线结果。
 
 ## model-hub
@@ -65,19 +65,19 @@ curl -fsS http://127.0.0.1:3001/api/health
 ## growth-agent
 
 - 指标：`growth_agent_up`、`growth_agent_tasks_total{status,type}`、`growth_agent_api_calls_total`、`growth_agent_api_cost_micros_total`。
-- 排查：`cd ~/000mycodes/growth-agent && docker compose logs --tail=100 orchestrator`；CLI `check-config` 校验配置，`health --json` 查账本缺口。
+- 排查：`cd ~/000mycodes/commerce && docker compose logs --tail=100 execution`；`curl -fsS http://127.0.0.1:8790/healthz` 查编排服务健康。
 - 常见动作：GSC auth 失败用 `gsc:auth --manual`；不要在没有 D2 的情况下自动外发。
 
 ## ops-console
 
 - 指标：`ops_console_up`、`ops_console_notify_deliveries_total`、`ops_console_notify_deliveries{status}`。
-- 排查：`cd ~/000mycodes/ops-console && docker compose logs --tail=100 ops-console`；先看审批/通知页，再看 webhook 配置。
+- 排查：`cd ~/000mycodes/commerce && docker compose logs --tail=100 growth-os`；先看审批/通知页，再看 webhook 配置。
 - 常见动作：failed 通知先重试单条；不要批量重放已成功通知。
 
-## agent-ops
+## apollo
 
-- 指标：`agent_ops_up`、`agent_ops_tasks_total`、`agent_ops_runs{status}`、`agent_ops_usage_cost_usd`。
-- 排查：宿主机 daemon 日志（`AGENT_OPS_HOST=0.0.0.0` 仅供 collector 抓取）；先 `/health`，再查任务/运行账本。
+- 指标：`apollo_up`、`apollo_tasks_total`、`apollo_runs{status}`、`apollo_usage_cost_usd`。
+- 排查：宿主机 daemon 日志（`APOLLO_HOST=0.0.0.0` 仅供 collector 抓取）；先 `/health`，再查任务/运行账本。
 - 常见动作：失败运行先看 runtime/role 标签；不要删除任务账本。
 
 ## Trace
@@ -95,7 +95,7 @@ curl -fsS http://127.0.0.1:3001/api/health
 - `probe_http_status_code`：实际 HTTP 状态码。
 - `probe_duration_seconds`：从 Prometheus 到目标 `/metrics` 的端到端耗时。
 
-看板 panel 90「HTTP 探针（全服务）」按 `service` 展示三项指标。排查顺序：先 `curl -v http://<service>:<port>/metrics`，再查 `docker logs blackbox` 与 `docker exec blackbox wget -qO- http://host.docker.internal:3737/metrics`（agent-ops 宿主 daemon 场景）。
+看板 panel 90「HTTP 探针（全服务）」按 `service` 展示三项指标。排查顺序：先 `curl -v http://<service>:<port>/metrics`，再查 `docker logs blackbox` 与 `docker exec blackbox wget -qO- http://host.docker.internal:3737/metrics`（apollo 宿主 daemon 场景）。
 
 ### 逐路由探针（2026-12-02）
 
@@ -103,7 +103,7 @@ curl -fsS http://127.0.0.1:3001/api/health
 health + read 两条，共 18 条）：`probe_success`、`probe_http_status_code`、
 `probe_duration_seconds` 都带 `service` 与 `route` 标签。200/401/403 都算通过：
 401/403 是预期鉴权挑战，只有 5xx 或连接失败才失败。看板 panel 91 与移动看板
-「逐路由探针」按 `service + route` 展示；agent-ops daemon 未运行时只保留既有
+「逐路由探针」按 `service + route` 展示；apollo daemon 未运行时只保留既有
 `/metrics` 探针，不额外制造路由失败告警。
 
 **口径边界**：这是边缘合成探针——它能证明某条路由当前返回 5xx/超时，但不等于
