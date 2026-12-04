@@ -1,0 +1,419 @@
+# Grafana alert rules (OTel plan 阶段 6) — file provisioning.
+# Evaluated against Prometheus (datasource uid=prometheus). Covers availability,
+# HTTP RED for the two services exposing HTTP histograms, agent-world run failures,
+# and zeus / ops-console business backlogs. Notifications use the local webhook
+# contact point; set GRAFANA_ALERT_WEBHOOK_URL for a real channel.
+#
+# Grafana 11 requires data[].relativeTimeRange with from=300 (5m lookback).
+# Empty-vector expressions end with `or vector(0)` so healthy evaluation is numeric.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: tier0-availability
+    folder: Tier0 Alerts
+    interval: 30s
+    rules:
+      - uid: tier0-service-down
+        title: Tier0 服务不可达（up=0 或 target 缺失）
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    count(up{exported_job=~"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console|agent-ops"} == 0)
+                    or vector(0)
+                  )
+                  +
+                  (
+                    count(up{job="otel-collector",exported_job=""} == 0)
+                    or vector(0)
+                  )
+                ) > 0
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 1m
+        labels:
+          severity: critical
+          service: all
+        annotations:
+          summary: "至少一个 Tier0 服务 up=0（或 collector 抓取失败）"
+          threshold: "count(up==0) > 0，持续 1m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview"
+
+      - uid: tier0-agent-world-http-5xx
+        title: agent-world HTTP 5xx 速率异常
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    sum(rate(http_requests_total{exported_job="agent-world",status=~"5.."}[5m]))
+                    or vector(0)
+                  ) > 0.05
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: warning
+          service: agent-world
+        annotations:
+          summary: "agent-world 5xx > 0.05 req/s（5m）"
+          threshold: "sum(rate(http_requests_total{status=~\"5..\"}[5m])) > 0.05"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=agent-world"
+
+      - uid: tier0-loom-http-5xx
+        title: loom-backend HTTP 5xx 速率异常
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    sum(rate(http_requests_total{exported_job="loom-backend",status=~"5.."}[5m]))
+                    or vector(0)
+                  ) > 0.05
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: warning
+          service: loom-backend
+        annotations:
+          summary: "loom-backend 5xx > 0.05 req/s（5m）"
+          threshold: "sum(rate(http_requests_total{status=~\"5..\"}[5m])) > 0.05"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#loom-backend"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=loom-backend"
+
+      - uid: tier0-agent-world-http-latency
+        title: agent-world HTTP P95 延迟超阈值
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    histogram_quantile(0.95, sum(rate(http_request_duration_ms_bucket{exported_job="agent-world"}[5m])) by (le))
+                    or vector(0)
+                  ) > 1000
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+          service: agent-world
+        annotations:
+          summary: "agent-world HTTP P95 > 1000ms（5m）"
+          threshold: "histogram_quantile(0.95, rate(http_request_duration_ms_bucket[5m])) > 1000"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=agent-world"
+
+      - uid: tier0-loom-http-latency
+        title: loom-backend HTTP P95 延迟超阈值
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{exported_job="loom-backend"}[5m])) by (le))
+                    * 1000
+                  ) > 1000
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+          service: loom-backend
+        annotations:
+          summary: "loom-backend HTTP P95 > 1000ms（5m）"
+          threshold: "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) * 1000 > 1000"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#loom-backend"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=loom-backend"
+
+      - uid: tier0-run-failed-spike
+        title: agent-world Run 失败率异常
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    (sum(rate(runs_failed_total{exported_job="agent-world"}[5m])) or vector(0))
+                    /
+                    clamp_min((sum(rate(runs_total{exported_job="agent-world"}[5m])) or vector(0)), 0.001)
+                  ) > 0.5
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+          service: agent-world
+        annotations:
+          summary: "agent-world Run 失败占比 > 50%（5m）"
+          threshold: "rate(runs_failed_total[5m]) / rate(runs_total[5m]) > 0.5"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=agent-world"
+
+      - uid: tier0-zeus-queue-backlog
+        title: zeus 分支队列积压
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    max(zeus_branches_queue_depth{exported_job="zeus"})
+                    or vector(0)
+                  ) > 10
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+          service: zeus
+        annotations:
+          summary: "zeus 分支队列深度 > 10（5m）"
+          threshold: "max(zeus_branches_queue_depth) > 10"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=zeus"
+
+      - uid: tier0-ops-notify-failed
+        title: ops-console 通知投递失败
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (
+                  (
+                    sum(ops_console_notify_deliveries{exported_job="ops-console",status="failed"})
+                    or vector(0)
+                  ) > 0
+                ) or vector(0)
+              refId: A
+              instant: true
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+          service: ops-console
+        annotations:
+          summary: "ops-console 存在 failed 通知投递"
+          threshold: "sum(ops_console_notify_deliveries{status=\"failed\"}) > 0"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=ops-console"
+
+      - uid: tier0-http-probe-down
+        title: Tier0 HTTP 探针失败
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service) (probe_success{job="blackbox-http"} == bool 0)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} HTTP 探针失败（/metrics 非 200 或连接失败）"
+          threshold: "probe_success < 1，持续 1m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-http-probe-5xx
+        title: Tier0 HTTP 探针返回 5xx
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service) (probe_http_status_code{job="blackbox-http"} >= bool 500)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} /metrics 返回 5xx"
+          threshold: "probe_http_status_code >= 500，持续 2m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-http-probe-slow
+        title: Tier0 HTTP 探针延迟超阈值
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service) (probe_duration_seconds{job="blackbox-http"} > bool 3)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} HTTP 探针耗时 > 3s"
+          threshold: "probe_duration_seconds > 3，持续 5m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-route-probe-down
+        title: Tier0 逐路由探针失败
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service, route) (probe_success{job="blackbox-route"} == bool 0)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} {{ $labels.route }} 路由探针失败（连接失败或状态码不符合预期）"
+          threshold: "probe_success < 1，持续 2m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-route-probe-5xx
+        title: Tier0 逐路由探针返回 5xx
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service, route) (probe_http_status_code{job="blackbox-route"} >= bool 500)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} {{ $labels.route }} 返回 5xx"
+          threshold: "probe_http_status_code >= 500，持续 1m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
+
+      - uid: tier0-route-probe-slow
+        title: Tier0 逐路由探针延迟超阈值
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: |
+                (max by (service, route) (probe_duration_seconds{job="blackbox-route"} > bool 2)) > 0
+              refId: A
+              instant: true
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} {{ $labels.route }} 探针耗时 > 2s"
+          threshold: "probe_duration_seconds > 2，持续 5m"
+          runbook_url: "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#http-探针"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"

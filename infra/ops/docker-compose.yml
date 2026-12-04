@@ -1,0 +1,118 @@
+# Local observability stack (OTel plan 2026-11-14).
+#
+# Three containers on tier0-net:
+#   otel-collector  receives OTLP + scrapes agent-world metrics, forwards both
+#   tempo           stores traces on a local named volume, serves query API:3200
+#   prometheus      metrics backend, scrapes the collector exporter, API:9090
+#
+# Only the collector's OTLP ports are published to the host (127.0.0.1), so
+# host processes and dockerized services alike can export, but nothing
+# listens on a public interface. No external network calls at steady state.
+#
+# Usage:
+#   docker compose up -d
+#   docker compose down            # stop, keep data
+#   docker compose down -v         # stop and wipe traces
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: 3
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    container_name: otel-collector
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel/collector-config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "127.0.0.1:4318:4318"   # OTLP/HTTP for host SDKs
+      - "127.0.0.1:4317:4317"   # OTLP/gRPC for host SDKs
+    depends_on:
+      - tempo
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: tempo
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "127.0.0.1:3200:3200"   # Tempo query API, loopback only
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: blackbox
+    command:
+      - "--config.file=/etc/blackbox/blackbox.yml"
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"   # Prometheus UI + API, loopback only
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: grafana
+    environment:
+      # Loopback-only self-use: no auth elsewhere in this stack, so keep the
+      # Grafana admin on an overridable default rather than a hard mandatory
+      # secret. Override via GRAFANA_ADMIN_PASSWORD in a local .env.
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      # Alert contact-point target (阶段 6). Default points at the local loopback
+      # fake receiver on the host; override with a real channel URL (飞书/微信/
+      # Slack bot) via a local .env. Grafana interpolates ${VAR} in the
+      # provisioning YAML from its own environment.
+      GRAFANA_ALERT_WEBHOOK_URL: ${GRAFANA_ALERT_WEBHOOK_URL:-http://host.docker.internal:9099}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:3001:3000"   # Grafana UI, loopback only (3000 taken by host)
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - tempo
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+networks:
+  tier0-net:
+    external: true
+    name: tier0-net
+
+volumes:
+  tempo-data:
+  prometheus-data:
+  grafana-data:
