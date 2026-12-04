@@ -8,7 +8,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。
-> 最近同步：2026-12-03
+> 最近同步：2026-12-04
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -17,6 +17,7 @@
 | AR-02 | M5 签名 / 公证 / 分发 | planned | p3 | self | 继续冻结；需要第二台机器或他人使用时再开 | `handoff.md` 下一步 | 2026-12-03 |
 | AR-03 | 窗口关闭 / 显示器休眠等边界修复 | planned | p3 | self | 按实际遇到的问题再修；按需项，不按 blocker 计 | `handoff.md` 下一步 | 2026-12-03 |
 | AR-04 | 待拍板：SLA / 多显示器 / App Store / 正式名称 | planned | p3 | owner | 逐项拍板；后置 | `handoff.md` 待拍板 | 2026-12-03 |
+| OB-02 | 真实告警渠道（Argus Ops） | planned | p3 | owner | 后置：Grafana 默认本地假 sink；owner 提供飞书/微信/Slack webhook 覆盖 `GRAFANA_ALERT_WEBHOOK_URL` | `infra/ops/docker-compose.yml` 本地假 sink | 2026-12-04 |
 <!-- /tier:todos -->
 
 ## 文档地图
