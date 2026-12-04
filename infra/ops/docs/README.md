@@ -1,7 +1,7 @@
 # observability 文档索引
 
 > 本目录是 `observability` 的长期文档入口。当前状态与活跃待办以 [`../handoff.md`](../handoff.md) 为准。
-> 全局文档规范：[`../../bayjf/docs/DOC-CONVENTION.md`](../../bayjf/docs/DOC-CONVENTION.md)。
+> 全局文档规范：[`../../../../bayjf/docs/DOC-CONVENTION.md`](../../../../bayjf/docs/DOC-CONVENTION.md)。
 
 ## 先读
 

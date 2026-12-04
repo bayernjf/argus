@@ -35,7 +35,7 @@
 
 ## Current state（2026-11-22）
 
-- **仓库**：git 私有 `github.com/bayernjf/observability`，默认分支 main。
+- **仓库**：`github.com/bayernjf/argus` 的 `infra/ops/` 目录（Argus Ops 模块，2026-12-04 由原 `observability` 仓并入）。
 - **形态**：本地可观测性栈（集中式 Grafana），全容器方案为主用、主机二进制 fallback 备用。
   全部 loopback 绑定、稳态零外部网络调用、零外部费用。
 - **组件**：otel-collector（OTLP + 指标 scrape）、tempo（trace 存储，保留 7 天）、

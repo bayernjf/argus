@@ -424,7 +424,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "[Runbook](https://github.com/bayernjf/observability/blob/main/docs/runbook.md) · [桌面总览](/d/tier0-overview) · [Explore traces](/explore)"
+        "content": "[Runbook](https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md) · [桌面总览](/d/tier0-overview) · [Explore traces](/explore)"
       }
     }
   ]

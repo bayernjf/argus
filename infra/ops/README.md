@@ -44,7 +44,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 
 ## 仓库与状态（2026-11-15）
 
-- GitHub 远端：`github.com/bayernjf/observability`（**私有**，默认分支 main）。
+- 归属：`github.com/bayernjf/argus` 的 `infra/ops/` 目录（Argus Ops 模块）；由原 `observability` 仓并入（2026-12-04）。
 - **全容器方案已上线并通过冒烟（当前主用）**：`otel-collector` + `tempo` 两容器在
   tier0-net 运行，`./smoke-test.sh` PASS（trace 经 collector 存入 Tempo 可查回）。
   镜像：`otel/opentelemetry-collector-contrib:0.115.1`、`grafana/tempo:2.6.1`
@@ -58,7 +58,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 ## 启动（当前主用：全容器）
 
 ```bash
-cd ~/000mycodes/observability
+cd ~/000mycodes/argus/infra/ops
 docker compose up -d          # 起 otel-collector + tempo（镜像已在本地）
 ./smoke-test.sh               # 阶段 1 验收：发一条 trace 并从 Tempo 读回
 ```
@@ -70,7 +70,7 @@ docker compose up -d          # 起 otel-collector + tempo（镜像已在本地�
 若 `grafana/tempo` 镜像无法拉取，用官方 darwin/arm64 二进制在宿主机跑 Tempo：
 
 ```bash
-cd ~/000mycodes/observability
+cd ~/000mycodes/argus/infra/ops
 ./start-local-fallback.sh     # 起宿主 tempo (4327 gRPC / 3200 查询) + collector 容器 (4318)
 ./smoke-test.sh               # 已验证 PASS
 ```

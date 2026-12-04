@@ -1,13 +1,13 @@
 # Tier0 值班 Runbook
 
 > 入口：Grafana「Tier0 可观测性总览」`http://127.0.0.1:3001/d/tier0-overview`。
-> 所有命令在本机 `~/000mycodes/observability` 执行；容器均只绑 loopback。
+> 所有命令在本机 `~/000mycodes/argus/infra/ops` 执行；容器均只绑 loopback。
 > 先看全局行：`Tier0 服务健康` 里 Status=0 的服务、`不可用服务数 (up=0)`、`全局 5xx 速率`。再展开对应服务行。
 
 ## 通用动作
 
 ```bash
-cd ~/000mycodes/observability
+cd ~/000mycodes/argus/infra/ops
 docker compose ps
 docker compose logs --tail=50 otel-collector prometheus grafana
 curl -fsS http://127.0.0.1:9090/-/ready

@@ -44,7 +44,7 @@
   "links": [
     {
       "title": "Tier0 Runbook",
-      "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md",
+      "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md",
       "targetBlank": true,
       "type": "link",
       "icon": "doc",
@@ -536,7 +536,7 @@
       "links": [
         {
           "title": "Runbook / Trace 入口",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#trace",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#trace",
           "targetBlank": true
         }
       ],
@@ -653,7 +653,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             },
             {
@@ -752,7 +752,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             }
           ]
@@ -864,7 +864,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             }
           ]
@@ -958,7 +958,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             }
           ]
@@ -1024,7 +1024,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             }
           ]
@@ -1090,7 +1090,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             }
           ]
@@ -1156,7 +1156,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
               "targetBlank": true
             }
           ]
@@ -1168,7 +1168,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-world",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
           "targetBlank": true
         }
       ]
@@ -1272,7 +1272,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#loom-backend",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#loom-backend",
               "targetBlank": true
             },
             {
@@ -1389,7 +1389,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#loom-backend",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#loom-backend",
               "targetBlank": true
             }
           ]
@@ -1557,7 +1557,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#loom-backend",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#loom-backend",
           "targetBlank": true
         }
       ]
@@ -1633,7 +1633,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#atlas",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#atlas",
               "targetBlank": true
             },
             {
@@ -1704,7 +1704,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#atlas",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#atlas",
               "targetBlank": true
             }
           ]
@@ -1770,7 +1770,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#atlas",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#atlas",
               "targetBlank": true
             }
           ]
@@ -1782,7 +1782,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#atlas",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#atlas",
           "targetBlank": true
         }
       ]
@@ -1883,7 +1883,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
             },
             {
@@ -1954,7 +1954,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
             }
           ]
@@ -2034,7 +2034,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
             }
           ]
@@ -2173,7 +2173,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
             }
           ]
@@ -2269,7 +2269,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
             }
           ]
@@ -2372,7 +2372,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
             }
           ]
@@ -2384,7 +2384,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#zeus",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
           "targetBlank": true
         }
       ]
@@ -2480,7 +2480,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#commerce-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#commerce-os",
               "targetBlank": true
             },
             {
@@ -2588,7 +2588,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#commerce-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#commerce-os",
               "targetBlank": true
             }
           ]
@@ -2682,7 +2682,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#commerce-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#commerce-os",
               "targetBlank": true
             }
           ]
@@ -2694,7 +2694,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#commerce-os",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#commerce-os",
           "targetBlank": true
         }
       ]
@@ -2790,7 +2790,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-os",
               "targetBlank": true
             },
             {
@@ -2861,7 +2861,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-os",
               "targetBlank": true
             }
           ]
@@ -2927,7 +2927,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-os",
               "targetBlank": true
             }
           ]
@@ -2993,7 +2993,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-os",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-os",
               "targetBlank": true
             }
           ]
@@ -3005,7 +3005,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-os",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-os",
           "targetBlank": true
         }
       ]
@@ -3081,7 +3081,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#model-hub",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#model-hub",
               "targetBlank": true
             },
             {
@@ -3152,7 +3152,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#model-hub",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#model-hub",
               "targetBlank": true
             }
           ]
@@ -3218,7 +3218,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#model-hub",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#model-hub",
               "targetBlank": true
             }
           ]
@@ -3284,7 +3284,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#model-hub",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#model-hub",
               "targetBlank": true
             }
           ]
@@ -3296,7 +3296,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#model-hub",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#model-hub",
           "targetBlank": true
         }
       ]
@@ -3372,7 +3372,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-agent",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-agent",
               "targetBlank": true
             },
             {
@@ -3443,7 +3443,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-agent",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-agent",
               "targetBlank": true
             }
           ]
@@ -3509,7 +3509,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-agent",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-agent",
               "targetBlank": true
             }
           ]
@@ -3575,7 +3575,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-agent",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-agent",
               "targetBlank": true
             }
           ]
@@ -3587,7 +3587,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#growth-agent",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#growth-agent",
           "targetBlank": true
         }
       ]
@@ -3663,7 +3663,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#ops-console",
               "targetBlank": true
             },
             {
@@ -3734,7 +3734,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#ops-console",
               "targetBlank": true
             }
           ]
@@ -3800,7 +3800,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#ops-console",
               "targetBlank": true
             }
           ]
@@ -3866,7 +3866,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#ops-console",
               "targetBlank": true
             }
           ]
@@ -3878,7 +3878,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#ops-console",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#ops-console",
           "targetBlank": true
         }
       ]
@@ -3954,7 +3954,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-ops",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-ops",
               "targetBlank": true
             },
             {
@@ -4025,7 +4025,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-ops",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-ops",
               "targetBlank": true
             }
           ]
@@ -4091,7 +4091,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-ops",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-ops",
               "targetBlank": true
             }
           ]
@@ -4157,7 +4157,7 @@
           "links": [
             {
               "title": "Runbook",
-              "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-ops",
+              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-ops",
               "targetBlank": true
             }
           ]
@@ -4169,7 +4169,7 @@
       "links": [
         {
           "title": "Runbook",
-          "url": "https://github.com/bayernjf/observability/blob/main/docs/runbook.md#agent-ops",
+          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-ops",
           "targetBlank": true
         }
       ]
