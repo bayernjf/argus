@@ -2689,7 +2689,7 @@
         }
       ],
       "repeat": null,
-      "title": "commerce-os · 展开查看",
+      "title": "commerce / commerce-os · 展开查看",
       "type": "row",
       "links": [
         {
@@ -3000,7 +3000,7 @@
         }
       ],
       "repeat": null,
-      "title": "growth-os · 展开查看",
+      "title": "commerce / growth-os · 展开查看",
       "type": "row",
       "links": [
         {
@@ -3582,7 +3582,7 @@
         }
       ],
       "repeat": null,
-      "title": "growth-agent · 展开查看",
+      "title": "commerce / growth-agent · 展开查看",
       "type": "row",
       "links": [
         {
@@ -3873,7 +3873,7 @@
         }
       ],
       "repeat": null,
-      "title": "ops-console · 展开查看",
+      "title": "commerce / ops-console · 展开查看",
       "type": "row",
       "links": [
         {
@@ -4212,14 +4212,14 @@
         "name": "service",
         "label": "Service",
         "type": "custom",
-        "query": "agent-world,loom-backend,atlas,zeus,commerce-os,growth-os,model-hub,growth-agent,ops-console",
+        "query": "agent-world,loom-backend,atlas,zeus,model-hub,commerce : (commerce-os|growth-os|growth-agent|ops-console)",
         "current": {
           "selected": true,
           "text": "All",
           "value": "$__all"
         },
         "includeAll": true,
-        "allValue": "(agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console)",
+        "allValue": "(agent-world|loom-backend|atlas|zeus|model-hub|commerce-os|growth-os|growth-agent|ops-console)",
         "multi": true,
         "options": [],
         "hide": 0,

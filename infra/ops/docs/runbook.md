@@ -16,7 +16,7 @@ curl -fsS http://127.0.0.1:3001/api/health
 
 - 指标缺失先查 Prometheus `Status → Targets`，再查 collector 日志里的 `Scrape job`。
 - 告警规则改动后必须 `docker compose restart grafana`（规则不热加载）；看板 JSON 10s 热加载。
-- 9 个在跑服务端点都由 otel-collector 抓取，Prometheus `up{exported_job=...}` 是统一存活口径；告警 `tier0-service-down` 与看板同源。
+- 9 个在跑服务端点都由 otel-collector 抓取，Prometheus `up{exported_job=...}` 是统一存活口径；告警 `tier0-service-down` 与看板同源。看板 `Service` 变量按 6 个有指标的产品过滤，`commerce` 映射到 `commerce-os` / `growth-os` / `growth-agent` / `ops-console` 四个端点。
 - 发布后在 Grafana 打 annotation：`./scripts/mark-deploy.sh <service> <version>`。
 
 ## agent-world

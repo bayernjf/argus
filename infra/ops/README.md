@@ -21,8 +21,8 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 - **看板**：`http://127.0.0.1:3001/d/tier0-overview`（admin/admin，或 env 覆盖）。
   首屏是「全局健康 / 异常」行：9 个服务 `up` 表格、不可用数、全局 5xx、活跃
   Run/在途分支、累计 USD 成本、最近 Trace（table，Trace ID 可点开 Explore）；下方
-  9 个服务行默认折叠，底部「HTTP 探针（全服务）」表覆盖 9 个服务端点的探针状态。
-  `Service` 变量可只保留单个服务；底部新增「逐路由 HTTP 探针（关键读路径）」，
+  9 个服务端点行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（全服务）」表覆盖 9 个服务端点。
+  `Service` 变量按 6 个有指标的产品过滤，选 `commerce` 会聚合四个组件端点；底部「逐路由 HTTP 探针（关键读路径）」，
   覆盖 9 个在跑服务端点的 health/read 两条路径。
 - **移动值班**：`http://127.0.0.1:3001/d/tier0-mobile`（390px 宽验收，单列 6 面板；
   桌面总览顶部「移动值班视图」可跳转）。

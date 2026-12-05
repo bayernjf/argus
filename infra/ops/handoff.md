@@ -11,8 +11,8 @@
 | OB-01 | 其余 Tier0 服务指标接入 | done | p2 | self | model-hub / growth-agent / ops-console / agent-ops / agent-world 五服务均端到端现测：前四者 `*_up=1` 抓到样本；agent-world `runs_total{status="done"}=1` 经 collector 抓到 | `observability/handoff.md` | 2026-11-27 |
 | OB-02 | 真实告警渠道 | planned | p3 | owner | 后置：当前 Grafana 默认本地假 sink；owner 后续提供飞书/微信/Slack webhook 覆盖 `GRAFANA_ALERT_WEBHOOK_URL` | `docker-compose.yml` 本地假 sink | 2026-12-03 |
 | OB-03 | 逐路由探针与移动看板 | done | p2 | self | `blackbox-route` 18 条关键读路径 + panel 91 + mobile 看板；三条路由告警 `health=ok` | `observability/docs/ui-ux-review-2026-12-01.md` | 2026-12-02 |
-| OB-04 | apollo 退役后的采集清理 | done | p2 | self | Prometheus / collector / alert / overview / mobile / runbook 移除 apollo；服务端点从 10 降到 9；Grafana `service` 变量去掉 apollo | `infra/ops/prometheus/prometheus.yml`、`infra/ops/otel/collector-config.yaml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
-| OB-05 | commerce 四端点收敛到 commerce 标签 | planned | p3 | self | 当前仍以 `commerce-os` / `growth-os` / `growth-agent` / `ops-console` 四个 `exported_job` 采集；后续统一为 `commerce` 产品标签，保留 component 子标签 | `infra/ops/prometheus/prometheus.yml`、`infra/ops/otel/collector-config.yaml` | 2026-12-05 |
+| OB-04 | apollo 退役后的采集清理 | done | p2 | self | Prometheus / collector / alert / overview / mobile / runbook 移除 apollo；服务端点从 10 降到 9；Grafana `Service` 变量改为 6 个产品选项（commerce 聚合四个组件端点） | `infra/ops/prometheus/prometheus.yml`、`infra/ops/otel/collector-config.yaml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
+| OB-05 | commerce 四端点收敛到 commerce 标签 | planned | p3 | self | Grafana `Service` 变量已按 6 个产品过滤，`commerce` 聚合四个组件端点；底层 `exported_job` / `service` 仍保留 `commerce-os` / `growth-os` / `growth-agent` / `ops-console`，彻底统一标签需另做（涉及 100+ 查询与 trace 变量） | `infra/ops/grafana/dashboards/tier0-overview.json`、`infra/ops/prometheus/prometheus.yml` | 2026-12-05 |
 <!-- /tier0:todos -->
 
 ### 已完成（历史）
@@ -64,7 +64,7 @@
 
 ## 最近变更 / Recently shipped
 
-- **2026-12-05 · apollo 退役后的采集清理**：`apollo` 从 Prometheus blackbox、OTel collector、告警 regex、总览看板（含 Apollo 行与 4 个面板）、移动看板、runbook 全部移除；服务端点 10 → 9，`service` 变量去 apollo。成本面板去掉 `apollo_usage_cost_usd`；`tier0-service-down` 不再等 apollo 目标。验证：`docker compose config -q`、看板 JSON 解析、`smoke-test.sh` PASS（trace 可查回）；Grafana 已加载 18 个顶层 panel，`service` 变量 9 项，14 条告警规则无 apollo。另将 compose 项目名固定为 `observability`，`docker compose up -d` 直接复用现有容器与数据卷，不再因目录名与旧项目名不一致而冲突。commerce 四端点标签收敛另立 OB-05，不混入本次退役清理。
+- **2026-12-05 · apollo 退役后的采集清理**：`apollo` 从 Prometheus blackbox、OTel collector、告警 regex、总览看板（含 Apollo 行与 4 个面板）、移动看板、runbook 全部移除；服务端点 10 → 9，`service` 变量去 apollo。成本面板去掉 `apollo_usage_cost_usd`；`tier0-service-down` 不再等 apollo 目标。验证：`docker compose config -q`、看板 JSON 解析、`smoke-test.sh` PASS（trace 可查回）；Grafana 已加载 18 个顶层 panel，`Service` 变量 6 个产品选项（commerce 聚合四个组件端点），14 条告警规则无 apollo。另将 compose 项目名固定为 `observability`，`docker compose up -d` 直接复用现有容器与数据卷，不再因目录名与旧项目名不一致而冲突。commerce 四端点在看板层已按 `commerce` 聚合，底层标签仍保留组件名，彻底统一另立 OB-05。
 
 - **2026-12-02 · 逐路由探针 + 移动看板**：`blackbox-route` 探测 9 个在跑服务的 18 条 health/read 路径；panel 91「逐路由 HTTP 探针」与 `tier0-mobile`（390px 单列 6 面板）；告警 11 → 14 条（route down/5xx/slow）。实测 18/18 `probe_success=1`，Grafana 三条新规则 `health=ok`。口径：边缘合成探针，不冒充应用内真实流量 5xx；真实 RED 仍只有 agent-world/loom。
 
