@@ -213,8 +213,8 @@
           "refId": "A"
         }
       ],
-      "title": "Tier0 服务健康（1=healthy / 0=down）",
-      "description": "统一以 Prometheus up 为准：1=healthy，0=down。9 个服务均经 otel-collector 抓取并带 exported_job；选择单服务时只显示该服务。",
+      "title": "Tier0 产品 / 组件健康（1=healthy / 0=down）",
+      "description": "统一以 Prometheus up 为准：1=healthy，0=down。9 个组件均经 otel-collector 抓取，带 exported_job（产品）+ component（组件）；选择单个产品时只显示其组件。",
       "type": "table",
       "transformations": [
         {
@@ -229,10 +229,12 @@
             },
             "indexByName": {
               "exported_job": 0,
-              "Value": 1
+              "component": 1,
+              "Value": 2
             },
             "renameByName": {
-              "exported_job": "Service",
+              "exported_job": "产品",
+              "component": "组件",
               "Value": "Status"
             }
           }
@@ -296,15 +298,15 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(up{exported_job=~\"$service\"} == 0) or vector(0)",
+          "expr": "count(count by (exported_job) (up{exported_job=~\"$service\"} == 0)) or vector(0)",
           "instant": true,
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "不可用服务数 (up=0)",
+      "title": "不可用产品数 (up=0)",
       "type": "stat",
-      "description": "up==0 的服务数；0=全部健康。service=All 时统计 9 个服务；单服务时 0 或 1。与告警 tier0-service-down 同源。"
+      "description": "至少一个组件 up=0 的产品数；0=全部健康。service=All 时统计 6 个产品；commerce 任一组件掉线计 1。与告警 tier0-service-down 同源。"
     },
     {
       "datasource": {
@@ -525,14 +527,14 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ \"$service\" }",
+          "query": "{ resource.service.name =~ \"$trace_service\" }",
           "refId": "A",
           "limit": 20
         }
       ],
       "title": "最近 Trace（按服务）",
       "type": "table",
-      "description": "Tempo TraceQL 直查，按开始时间倒序；Trace ID 可点开 Explore trace 视图。",
+      "description": "Tempo TraceQL 直查，按开始时间倒序；`Trace Service` 用组件名过滤，commerce 映射四个组件。Trace ID 可点开 Explore trace 视图。",
       "links": [
         {
           "title": "Runbook / Trace 入口",
@@ -3886,8 +3888,8 @@
     {
       "id": 90,
       "type": "table",
-      "title": "HTTP 探针（全服务）",
-      "description": "Blackbox 探测各服务 /metrics；覆盖 9 个在跑服务端点的 HTTP 可用性、状态码与端到端耗时。",
+      "title": "HTTP 探针（产品 / 组件）",
+      "description": "Blackbox 探测各组件 /metrics；覆盖 9 个运行时组件的 HTTP 可用性、状态码与端到端耗时；service=产品，component=组件。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3905,7 +3907,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service) (probe_success{job=\"blackbox-http\",service=~\"$service\"})",
+          "expr": "max by (service, component) (probe_success{job=\"blackbox-http\",service=~\"$service\"})",
           "instant": true,
           "format": "table"
         },
@@ -3915,7 +3917,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service) (probe_duration_seconds{job=\"blackbox-http\",service=~\"$service\"})",
+          "expr": "max by (service, component) (probe_duration_seconds{job=\"blackbox-http\",service=~\"$service\"})",
           "instant": true,
           "format": "table"
         },
@@ -3925,7 +3927,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service) (probe_http_status_code{job=\"blackbox-http\",service=~\"$service\"})",
+          "expr": "max by (service, component) (probe_http_status_code{job=\"blackbox-http\",service=~\"$service\"})",
           "instant": true,
           "format": "table"
         }
@@ -3937,6 +3939,7 @@
             "mode": "columns",
             "keepLabels": [
               "service",
+              "component",
               "route",
               "instance"
             ]
@@ -3954,12 +3957,13 @@
             },
             "renameByName": {
               "instance": "目标",
-              "service": "服务",
+              "service": "产品",
               "route": "路由",
               "Value #A": "通过",
               "Value #B": "耗时(s)",
               "Value #C": "HTTP 状态",
-              "Value": "值"
+              "Value": "值",
+              "component": "组件"
             }
           }
         }
@@ -4014,8 +4018,8 @@
     {
       "id": 91,
       "type": "table",
-      "title": "逐路由 HTTP 探针（关键读路径）",
-      "description": "Blackbox 对 9 个在跑服务端点的关键读路径做合成探测（每服务 health + read 两条）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；agent-world / loom-backend 的应用内指标仍在其服务行。",
+      "title": "逐路由 HTTP 探针（产品 / 组件）",
+      "description": "Blackbox 对 9 个运行时组件的关键读路径做合成探测（每组件 health + read 两条）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；agent-world / loom-backend 的应用内指标仍在其产品行。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4033,7 +4037,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service, route) (probe_success{job=\"blackbox-route\",service=~\"$service\"})",
+          "expr": "max by (service, component, route) (probe_success{job=\"blackbox-route\",service=~\"$service\"})",
           "instant": true,
           "format": "table"
         },
@@ -4043,7 +4047,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service, route) (probe_duration_seconds{job=\"blackbox-route\",service=~\"$service\"})",
+          "expr": "max by (service, component, route) (probe_duration_seconds{job=\"blackbox-route\",service=~\"$service\"})",
           "instant": true,
           "format": "table"
         },
@@ -4053,7 +4057,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service, route) (probe_http_status_code{job=\"blackbox-route\",service=~\"$service\"})",
+          "expr": "max by (service, component, route) (probe_http_status_code{job=\"blackbox-route\",service=~\"$service\"})",
           "instant": true,
           "format": "table"
         }
@@ -4065,6 +4069,7 @@
             "mode": "columns",
             "keepLabels": [
               "service",
+              "component",
               "route",
               "instance"
             ]
@@ -4082,12 +4087,13 @@
             },
             "renameByName": {
               "instance": "目标",
-              "service": "服务",
+              "service": "产品",
               "route": "路由",
               "Value #A": "通过",
               "Value #B": "耗时(s)",
               "Value #C": "HTTP 状态",
-              "Value": "值"
+              "Value": "值",
+              "component": "组件"
             }
           }
         }
@@ -4211,6 +4217,24 @@
       {
         "name": "service",
         "label": "Service",
+        "type": "custom",
+        "query": "agent-world,loom-backend,atlas,zeus,model-hub,commerce",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "allValue": "(agent-world|loom-backend|atlas|zeus|model-hub|commerce)",
+        "multi": true,
+        "options": [],
+        "hide": 0,
+        "refresh": 1,
+        "skipUrlSync": false
+      },
+      {
+        "name": "trace_service",
+        "label": "Trace Service",
         "type": "custom",
         "query": "agent-world,loom-backend,atlas,zeus,model-hub,commerce : (commerce-os|growth-os|growth-agent|ops-console)",
         "current": {

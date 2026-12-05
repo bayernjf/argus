@@ -15,7 +15,7 @@ groups:
     interval: 30s
     rules:
       - uid: tier0-service-down
-        title: Tier0 服务不可达（up=0 或 target 缺失）
+        title: Tier0 产品不可达（任一组件 up=0 或 target 缺失）
         condition: A
         data:
           - refId: A
@@ -27,7 +27,7 @@ groups:
               expr: |
                 (
                   (
-                    count(up{exported_job=~"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console"} == 0)
+                    count(count by (exported_job) (up{exported_job=~"agent-world|loom-backend|atlas|zeus|model-hub|commerce"} == 0))
                     or vector(0)
                   )
                   +
@@ -45,8 +45,8 @@ groups:
           severity: critical
           service: all
         annotations:
-          summary: "至少一个 Tier0 服务 up=0（或 collector 抓取失败）"
-          threshold: "count(up==0) > 0，持续 1m"
+          summary: "至少一个 Tier0 产品有组件 up=0（或 collector 抓取失败）"
+          threshold: "count(count by (exported_job)(up==0)) > 0，持续 1m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview"
 
@@ -250,7 +250,7 @@ groups:
               expr: |
                 (
                   (
-                    sum(ops_console_notify_deliveries{exported_job="ops-console",status="failed"})
+                    sum(ops_console_notify_deliveries{exported_job="commerce",component="ops-console",status="failed"})
                     or vector(0)
                   ) > 0
                 ) or vector(0)
@@ -261,12 +261,13 @@ groups:
         for: 5m
         labels:
           severity: warning
-          service: ops-console
+          service: commerce
+          component: ops-console
         annotations:
           summary: "ops-console 存在 failed 通知投递"
           threshold: "sum(ops_console_notify_deliveries{status=\"failed\"}) > 0"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#ops-console"
-          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=ops-console"
+          dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service=commerce"
 
       - uid: tier0-http-probe-down
         title: Tier0 HTTP 探针失败
@@ -279,7 +280,7 @@ groups:
               to: 0
             model:
               expr: |
-                (max by (service) (probe_success{job="blackbox-http"} == bool 0)) > 0
+                (max by (service, component) (probe_success{job="blackbox-http"} == bool 0)) > 0
               refId: A
               instant: true
         noDataState: OK
@@ -288,7 +289,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "{{ $labels.service }} HTTP 探针失败（/metrics 非 200 或连接失败）"
+          summary: "{{ $labels.component }} HTTP 探针失败（/metrics 非 200 或连接失败）"
           threshold: "probe_success < 1，持续 1m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#http-探针"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
@@ -304,7 +305,7 @@ groups:
               to: 0
             model:
               expr: |
-                (max by (service) (probe_http_status_code{job="blackbox-http"} >= bool 500)) > 0
+                (max by (service, component) (probe_http_status_code{job="blackbox-http"} >= bool 500)) > 0
               refId: A
               instant: true
         noDataState: OK
@@ -313,7 +314,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "{{ $labels.service }} /metrics 返回 5xx"
+          summary: "{{ $labels.component }} /metrics 返回 5xx"
           threshold: "probe_http_status_code >= 500，持续 2m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#http-探针"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
@@ -329,7 +330,7 @@ groups:
               to: 0
             model:
               expr: |
-                (max by (service) (probe_duration_seconds{job="blackbox-http"} > bool 3)) > 0
+                (max by (service, component) (probe_duration_seconds{job="blackbox-http"} > bool 3)) > 0
               refId: A
               instant: true
         noDataState: OK
@@ -338,7 +339,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "{{ $labels.service }} HTTP 探针耗时 > 3s"
+          summary: "{{ $labels.component }} HTTP 探针耗时 > 3s"
           threshold: "probe_duration_seconds > 3，持续 5m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#http-探针"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
@@ -354,7 +355,7 @@ groups:
               to: 0
             model:
               expr: |
-                (max by (service, route) (probe_success{job="blackbox-route"} == bool 0)) > 0
+                (max by (service, component, route) (probe_success{job="blackbox-route"} == bool 0)) > 0
               refId: A
               instant: true
         noDataState: OK
@@ -363,7 +364,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "{{ $labels.service }} {{ $labels.route }} 路由探针失败（连接失败或状态码不符合预期）"
+          summary: "{{ $labels.component }} {{ $labels.route }} 路由探针失败（连接失败或状态码不符合预期）"
           threshold: "probe_success < 1，持续 2m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#http-探针"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
@@ -379,7 +380,7 @@ groups:
               to: 0
             model:
               expr: |
-                (max by (service, route) (probe_http_status_code{job="blackbox-route"} >= bool 500)) > 0
+                (max by (service, component, route) (probe_http_status_code{job="blackbox-route"} >= bool 500)) > 0
               refId: A
               instant: true
         noDataState: OK
@@ -388,7 +389,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "{{ $labels.service }} {{ $labels.route }} 返回 5xx"
+          summary: "{{ $labels.component }} {{ $labels.route }} 返回 5xx"
           threshold: "probe_http_status_code >= 500，持续 1m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#http-探针"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
@@ -404,7 +405,7 @@ groups:
               to: 0
             model:
               expr: |
-                (max by (service, route) (probe_duration_seconds{job="blackbox-route"} > bool 2)) > 0
+                (max by (service, component, route) (probe_duration_seconds{job="blackbox-route"} > bool 2)) > 0
               refId: A
               instant: true
         noDataState: OK
@@ -413,7 +414,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "{{ $labels.service }} {{ $labels.route }} 探针耗时 > 2s"
+          summary: "{{ $labels.component }} {{ $labels.route }} 探针耗时 > 2s"
           threshold: "probe_duration_seconds > 2，持续 5m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#http-探针"
           dashboard_url: "http://127.0.0.1:3001/d/tier0-overview?var-service={{ $labels.service }}"
