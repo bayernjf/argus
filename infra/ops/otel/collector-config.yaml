@@ -17,16 +17,19 @@ receivers:
           scrape_interval: 15s
           static_configs:
             - targets: ["agent-world:8791"]
+              labels: { component: agent-world }
         - job_name: loom-backend
           scrape_interval: 15s
           metrics_path: /metrics
           static_configs:
             - targets: ["backend:8000"]
+              labels: { component: loom-backend }
         - job_name: atlas
           scrape_interval: 15s
           metrics_path: /metrics
           static_configs:
             - targets: ["atlas:8000"]
+              labels: { component: atlas }
         # zeus (phase 8): the decision runtime's own concurrency accounting,
         # projected to Prometheus text by src/observability/prometheus.ts. Same
         # snapshot as the bearer-only /api/metrics, so the dashboard and the
@@ -39,21 +42,24 @@ receivers:
           metrics_path: /metrics
           static_configs:
             - targets: ["zeus:8787"]
-        # commerce-os (phase 9): aggregate operating metrics from the same
-        # dashboard snapshot that serves /api/v1/dashboard. No order rows or
-        # customer fields are exposed; the endpoint is loopback/tier0-net only.
-        - job_name: commerce-os
+              labels: { component: zeus }
+        # commerce (phase 9): one product label for the four runtime
+        # components. `component` keeps the runtime service name for drill-down;
+        # metric families stay component-specific. No order rows, customer
+        # fields, emails, message bodies, task ids, PR refs, decision ids,
+        # webhook URLs or error text become labels.
+        - job_name: commerce
           scrape_interval: 15s
           metrics_path: /metrics
           static_configs:
             - targets: ["commerce-os:8787"]
-        # growth-os (phase 9): bounded CRM/outreach counts. Emails and message
-        # bodies never become labels.
-        - job_name: growth-os
-          scrape_interval: 15s
-          metrics_path: /metrics
-          static_configs:
+              labels: { component: commerce-os }
             - targets: ["growth-os:8788"]
+              labels: { component: growth-os }
+            - targets: ["orchestrator:8790"]
+              labels: { component: growth-agent }
+            - targets: ["ops-console:3022"]
+              labels: { component: ops-console }
         # model-hub (phase 10): aggregate usage counts by model + billing source.
         # No prompt content, key material or project id becomes a label.
         - job_name: model-hub
@@ -61,20 +67,7 @@ receivers:
           metrics_path: /metrics
           static_configs:
             - targets: ["model-hub:8791"]
-        # growth-agent (orchestrator; commerce execution plane after runtime migration): aggregate task/cost/webhook/failure counts.
-        # No task id, PR ref (repo URL), decision id or error text is exported.
-        - job_name: growth-agent
-          scrape_interval: 15s
-          metrics_path: /metrics
-          static_configs:
-            - targets: ["orchestrator:8790"]
-        # ops-console (phase 10): notification delivery ledger counts only.
-        # No decision id, deep link, webhook URL or error text is exported.
-        - job_name: ops-console
-          scrape_interval: 15s
-          metrics_path: /metrics
-          static_configs:
-            - targets: ["ops-console:3022"]
+              labels: { component: model-hub }
 processors:
   batch:
     timeout: 5s
