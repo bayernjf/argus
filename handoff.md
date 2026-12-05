@@ -3,7 +3,7 @@
 - 更新日期：2026-11-22
 - 复核：2026-12-01 核对分支 `dev`、`origin/dev..HEAD` = 0、`origin/main..HEAD` = 0；最新提交 `93893c9`（11-26，todo register）；M4 结论未变
 - 当前阶段：M4「内部 Alpha」已完成（2026-11-22）。448 px / 1 fps 的 3 目标 active OCR 4h 平均 5.92%；豆包真实 OCR、隐私检查、D03/D04 诊断实机通过，D01/D07 由单测覆盖。M3 已完成并合入 `main`，merge `0b33a53`；M4 已通过 PR #12 合入 `main`，merge `195d986`；通知随 PR #14 合入 `main`，merge `33d37e8`，并完成本机系统通知投递验证；M5 按“只自用”暂缓。
-- Tier：2
+- Tier：0（2026-12-04 由 Tier 2 升入）
 
 ## 待办登记（标准）
 
