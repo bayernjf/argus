@@ -101,7 +101,7 @@
       "repeat": null,
       "title": "全局健康 / 异常（值班第一屏）",
       "type": "row",
-      "description": "首屏只看全局：10 个服务健康、抓取失败、5xx、活跃 Run、USD 成本；服务行默认折叠。"
+      "description": "首屏只看全局：9 个服务健康、抓取失败、5xx、活跃 Run、USD 成本；服务行默认折叠。"
     },
     {
       "datasource": {
@@ -214,7 +214,7 @@
         }
       ],
       "title": "Tier0 服务健康（1=healthy / 0=down）",
-      "description": "统一以 Prometheus up 为准：1=healthy，0=down。10 个服务均经 otel-collector 抓取并带 exported_job；选择单服务时只显示该服务。",
+      "description": "统一以 Prometheus up 为准：1=healthy，0=down。9 个服务均经 otel-collector 抓取并带 exported_job；选择单服务时只显示该服务。",
       "type": "table",
       "transformations": [
         {
@@ -304,7 +304,7 @@
       ],
       "title": "不可用服务数 (up=0)",
       "type": "stat",
-      "description": "up==0 的服务数；0=全部健康。service=All 时统计 10 个服务；单服务时 0 或 1。与告警 tier0-service-down 同源。"
+      "description": "up==0 的服务数；0=全部健康。service=All 时统计 9 个服务；单服务时 0 或 1。与告警 tier0-service-down 同源。"
     },
     {
       "datasource": {
@@ -489,7 +489,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "(sum(runs_cost_usd_total{exported_job=~\"$service\"}) or vector(0)) + ((sum(modelhub_usage_cost_micros{exported_job=~\"$service\"}) / 1000000) or vector(0)) + ((sum(growth_agent_api_cost_micros_total{exported_job=~\"$service\"}) / 1000000) or vector(0)) + (sum(apollo_usage_cost_usd{exported_job=~\"$service\"}) or vector(0))",
+          "expr": "(sum(runs_cost_usd_total{exported_job=~\"$service\"}) or vector(0)) + ((sum(modelhub_usage_cost_micros{exported_job=~\"$service\"}) / 1000000) or vector(0)) + ((sum(growth_agent_api_cost_micros_total{exported_job=~\"$service\"}) / 1000000) or vector(0))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -497,7 +497,7 @@
       ],
       "title": "累计成本 (USD)",
       "type": "stat",
-      "description": "仅 USD 口径：agent-world / model-hub / growth-agent / apollo；不含 commerce CNY。"
+      "description": "仅 USD 口径：agent-world / model-hub / growth-agent；不含 commerce CNY。"
     },
     {
       "datasource": {
@@ -3884,301 +3884,10 @@
       ]
     },
     {
-      "collapsed": true,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 29
-      },
-      "id": 89,
-      "panels": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 6,
-            "x": 0,
-            "y": 0
-          },
-          "id": 39,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "apollo_up{exported_job=~\"$service\"} or vector(0)",
-              "refId": "A"
-            }
-          ],
-          "title": "apollo 存活",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#apollo",
-              "targetBlank": true
-            },
-            {
-              "title": "Explore traces",
-              "url": "http://127.0.0.1:3001/explore?orgId=1&left=%5B%22now-1h%22,%22now%22%5D",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 6,
-            "x": 6,
-            "y": 0
-          },
-          "id": 40,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(apollo_tasks_total{exported_job=~\"$service\"}) or vector(0)",
-              "refId": "A"
-            }
-          ],
-          "title": "apollo 任务累计",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#apollo",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 6,
-            "x": 12,
-            "y": 0
-          },
-          "id": 41,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(apollo_runs{status=\"succeeded\",exported_job=~\"$service\"}) or vector(0)",
-              "refId": "A"
-            }
-          ],
-          "title": "apollo 运行成功",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#apollo",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "currencyUSD"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 6,
-            "x": 18,
-            "y": 0
-          },
-          "id": 42,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(apollo_usage_cost_usd{exported_job=~\"$service\"}) or vector(0)",
-              "refId": "A"
-            }
-          ],
-          "title": "apollo 成本 (USD)",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#apollo",
-              "targetBlank": true
-            }
-          ]
-        }
-      ],
-      "repeat": null,
-      "title": "apollo · 展开查看",
-      "type": "row",
-      "links": [
-        {
-          "title": "Runbook",
-          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#apollo",
-          "targetBlank": true
-        }
-      ]
-    },
-    {
       "id": 90,
       "type": "table",
       "title": "HTTP 探针（全服务）",
-      "description": "Blackbox 探测各服务 /metrics；覆盖 10 个 Tier0 服务的 HTTP 可用性、状态码与端到端耗时。",
+      "description": "Blackbox 探测各服务 /metrics；覆盖 9 个在跑服务端点的 HTTP 可用性、状态码与端到端耗时。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4187,7 +3896,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 29
       },
       "targets": [
         {
@@ -4306,7 +4015,7 @@
       "id": 91,
       "type": "table",
       "title": "逐路由 HTTP 探针（关键读路径）",
-      "description": "Blackbox 对 9 个在跑服务的关键读路径做合成探测（每服务 health + read 两条；apollo daemon 未运行时仍由既有 /metrics 探针覆盖）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；agent-world / loom-backend 的应用内指标仍在其服务行。",
+      "description": "Blackbox 对 9 个在跑服务端点的关键读路径做合成探测（每服务 health + read 两条）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；agent-world / loom-backend 的应用内指标仍在其服务行。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4315,7 +4024,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 37
       },
       "targets": [
         {
@@ -4503,14 +4212,14 @@
         "name": "service",
         "label": "Service",
         "type": "custom",
-        "query": "agent-world,loom-backend,atlas,zeus,commerce-os,growth-os,model-hub,growth-agent,ops-console,apollo",
+        "query": "agent-world,loom-backend,atlas,zeus,commerce-os,growth-os,model-hub,growth-agent,ops-console",
         "current": {
           "selected": true,
           "text": "All",
           "value": "$__all"
         },
         "includeAll": true,
-        "allValue": "(agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console|apollo)",
+        "allValue": "(agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console)",
         "multi": true,
         "options": [],
         "hide": 0,

@@ -1,7 +1,7 @@
 # Prometheus — the local metrics backend (OTel plan phase 4).
 #
 # It scrapes the collector's Prometheus exporter (port 8889) and runs blackbox
-# HTTP probes against all ten Tier0 services. Single metrics backend for the
+# HTTP probes against all nine live Tier0 service endpoints. Single metrics backend for the
 # stack, no external dial-out.
 global:
   scrape_interval: 15s
@@ -38,8 +38,6 @@ scrape_configs:
         labels: { service: growth-agent }
       - targets: ["http://ops-console:3022/metrics"]
         labels: { service: ops-console }
-      - targets: ["http://host.docker.internal:3737/metrics"]
-        labels: { service: apollo }
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target

@@ -53,7 +53,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(up{exported_job=~\"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console|apollo\"} == 0) or vector(0)",
+          "expr": "count(up{exported_job=~\"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console\"} == 0) or vector(0)",
           "instant": true,
           "format": "table"
         }
@@ -233,7 +233,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (exported_job) (up{exported_job=~\"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console|apollo\"})",
+          "expr": "max by (exported_job) (up{exported_job=~\"agent-world|loom-backend|atlas|zeus|commerce-os|growth-os|model-hub|growth-agent|ops-console\"})",
           "instant": true,
           "format": "table"
         }
