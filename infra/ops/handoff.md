@@ -64,6 +64,7 @@
 
 ## 最近变更 / Recently shipped
 
+- **2026-12-05 · ops-console 通知失败告警改为增量口径**：44 条 failed 均为历史账本（2026-10-23～11-19；本地 fake webhook 未启动或 SSRF guard 拒绝 loopback），不是当前业务失败；告警从累计 `failed > 0` 改为 `delta(...[5m]) > 0`，只报近 5 分钟新增，持续 1m。本地 `.env` 补 `OPS_NOTIFY_ALLOW_PRIVATE_HOSTS=true` 并启动 3023 假接收端，测试通知 delivered HTTP 200。
 - **2026-12-05 · commerce 产品标签统一**：collector 将 `commerce-os` / `growth-os` / `growth-agent` / `ops-console` 四个 job 合并为 `job_name=commerce`，四个 target 用 `component` 区分；blackbox-http / blackbox-route 的 `service` 统一为 `commerce`，新增 `component`。看板 `Service` 变量收敛为 6 个产品，`Trace Service` 单独按组件名映射；`tier0-service-down` 改为按产品计数，探针告警按 `service + component + route` 分组；移动看板同步。验证：`up{exported_job="commerce"}` 四条组件均 1；`blackbox-http` 9 个 target、`blackbox-route` 18 个 target 均可达；`smoke-test.sh` PASS；Grafana 18 个顶层 panel、14 条告警规则。
 - **2026-12-05 · apollo 退役后的采集清理**：`apollo` 从 Prometheus blackbox、OTel collector、告警 regex、总览看板（含 Apollo 行与 4 个面板）、移动看板、runbook 全部移除；服务端点 10 → 9，`service` 变量去 apollo。成本面板去掉 `apollo_usage_cost_usd`；`tier0-service-down` 不再等 apollo 目标。验证：`docker compose config -q`、看板 JSON 解析、`smoke-test.sh` PASS（trace 可查回）；Grafana 已加载 18 个顶层 panel，`Service` 变量 6 个产品选项（commerce 聚合四个组件端点），14 条告警规则无 apollo。另将 compose 项目名固定为 `observability`，`docker compose up -d` 直接复用现有容器与数据卷，不再因目录名与旧项目名不一致而冲突。commerce 四端点当时先在看板层按 `commerce` 聚合；底层标签统一随后由 OB-05 完成。
 

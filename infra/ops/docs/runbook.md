@@ -73,6 +73,7 @@ curl -fsS http://127.0.0.1:3001/api/health
 - 指标：`ops_console_up`、`ops_console_notify_deliveries_total`、`ops_console_notify_deliveries{status}`。
 - 排查：`cd ~/000mycodes/commerce && docker compose logs --tail=100 growth-os`；先看审批/通知页，再看 webhook 配置。
 - 常见动作：failed 通知先重试单条；不要批量重放已成功通知。
+- 告警口径：只报**近 5 分钟新增** failed（`delta(...[5m]) > 0`），历史累计 44 条不会持续触发；排查新失败时先看 `data/notify-deliveries.jsonl` 的最后几行与本地 fake receiver 是否在 3023。
 
 ## Trace
 
@@ -118,7 +119,7 @@ health + read 两条，共 18 条）：`probe_success`、`probe_http_status_code
 | `tier0-loom-http-latency` | loom-backend | P95 > 1000ms（seconds bucket ×1000） | 5m |
 | `tier0-run-failed-spike` | agent-world | Run 失败率 > 50% | 5m |
 | `tier0-zeus-queue-backlog` | zeus | 队列深度 > 10 | 5m |
-| `tier0-ops-notify-failed` | ops-console | failed 通知 > 0 | 5m |
+| `tier0-ops-notify-failed` | ops-console | 近 5 分钟新增 failed 通知 > 0 | 1m |
 | `tier0-http-probe-down` | 按 `service` | `probe_success == 0`（HTTP 探针失败） | 1m |
 | `tier0-http-probe-5xx` | 按 `service` | `probe_http_status_code >= 500` | 2m |
 | `tier0-http-probe-slow` | 按 `service` | `probe_duration_seconds > 3` | 5m |
