@@ -1,14 +1,14 @@
 # Handoff — argus
 
-- 更新日期：2026-11-22
-- 复核：2026-12-01 核对分支 `dev`、`origin/dev..HEAD` = 0、`origin/main..HEAD` = 0；最新提交 `93893c9`（11-26，todo register）；M4 结论未变
+- 更新日期：2026-12-09
+- 复核：2026-12-09 核对分支 `dev` 与 `origin/dev` 齐平；最新提交 `a1417d4`（12-08，ops 端口对齐 8700 带）；M4 结论未变
 - 当前阶段：M4「内部 Alpha」已完成（2026-11-22）。448 px / 1 fps 的 3 目标 active OCR 4h 平均 5.92%；豆包真实 OCR、隐私检查、D03/D04 诊断实机通过，D01/D07 由单测覆盖。M3 已完成并合入 `main`，merge `0b33a53`；M4 已通过 PR #12 合入 `main`，merge `195d986`；通知随 PR #14 合入 `main`，merge `33d37e8`，并完成本机系统通知投递验证；M5 按“只自用”暂缓。
 - Tier：0（2026-12-04 由 Tier 2 升入）
 
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。
-> 最近同步：2026-12-04
+> 最近同步：2026-12-09
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -17,7 +17,8 @@
 | AR-02 | M5 签名 / 公证 / 分发 | planned | p3 | self | 继续冻结；需要第二台机器或他人使用时再开 | `handoff.md` 下一步 | 2026-12-03 |
 | AR-03 | 窗口关闭 / 显示器休眠等边界修复 | planned | p3 | self | 按实际遇到的问题再修；按需项，不按 blocker 计 | `handoff.md` 下一步 | 2026-12-03 |
 | AR-04 | 待拍板：SLA / 多显示器 / App Store / 正式名称 | planned | p3 | owner | 逐项拍板；后置 | `handoff.md` 待拍板 | 2026-12-03 |
-| OB-02 | 真实告警渠道（Argus Ops） | planned | p3 | owner | 后置：Grafana 默认本地假 sink；owner 提供飞书/微信/Slack webhook 覆盖 `GRAFANA_ALERT_WEBHOOK_URL` | `infra/ops/docker-compose.yml` 本地假 sink | 2026-12-04 |
+| AR-05 | 自定义 Profile 本地文件 | planned | p3 | self | 把 Profile 从内置映射扩到本地配置文件（版本字段 + 损坏隔离回退）；需要接新客户端现场调参时再做，当前只给自用 1 个 profile，优先级低 | `docs/04-功能点清单.md` FR-12 | 2026-12-09 |
+| OB-02 | 真实告警渠道（Argus Ops） | planned | p3 | owner | 后置：Grafana 默认本地假 sink；owner 提供飞书/微信/Slack webhook 覆盖 `GRAFANA_ALERT_WEBHOOK_URL`；模块详情见 `infra/ops/handoff.md` | `infra/ops/docker-compose.yml` 本地假 sink | 2026-12-04 |
 <!-- /tier:todos -->
 
 ## 文档地图
@@ -53,7 +54,7 @@
 - App 图标：用户选定方向 B（字母 A 与眼睛负形）。1024 母版 `Resources/AppIcon-1024.png` 生成 `Resources/AppIcon.icns`，`scripts/make-app.sh` 通过 `CFBundleIconFile=AppIcon` 打进 bundle；Dock 实测图标正常。方向 A「全视之眼」与方向 C「三窗监控」保留在 `Resources/Brand/`，分别供品牌符号/加载动画与游戏/IP 插画使用。
 - M4 最终 4h soak：16:11:07–20:11:25，Argus PID `84290` 全程不变；480 samples / 239.8 分钟，CPU avg 5.92%、median 5.90%、P95 6.80%、max 7.30%；RSS avg 102.3 MB（91.6–122.9 MB）；48/48 相位采样 3/3 Streaming，0 NO_WINDOW。日志 `build/soak-20261122-161107.log`、`build/soak-cputime-20261122-final3.log`、`build/soak-phase-20261122-final3.log`。
 - M3 fixture：`Fixtures/ArgusChatProbe.swift` + `Fixtures/PhaseSampler.swift` + `scripts/build-m3-fixtures.sh`；A/B/C 三个合成 bundle，场景 `normal/stall/stallAx/static/blink`；事件日志只记生命周期标签与时间戳。
-- 文档：docs/02 检测章节为 M3 实际实现；docs/03 M3 标为完成；docs/04 FR-04 verified、FR-12 仍 in_progress（本地 Profile 文件与损坏回退留 M4）；docs/05 ADR-014；docs/06 证据刷新到 M3；docs/08 R-01/R-02/R-13/R-14 更新。
+- 文档：docs/02 检测章节为 M3 实际实现；docs/03 M3 标为完成；docs/04 FR-04 verified、FR-12 已改为 planned（本地 Profile 文件延后，见 AR-05）；docs/05 ADR-014；docs/06 证据刷新到 M3；docs/08 R-01/R-02/R-13/R-14 更新。
 
 ## 实机验收结果（M1，2026-11-21，owner 本机 macOS 27）
 
