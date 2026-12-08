@@ -7,8 +7,8 @@
 # piece exits non-zero so this doubles as the phase-1 acceptance check.
 set -euo pipefail
 
-COLLECTOR="http://127.0.0.1:4318/v1/traces"
-TEMPO="http://127.0.0.1:3200"
+COLLECTOR="http://127.0.0.1:8715/v1/traces"
+TEMPO="http://127.0.0.1:8713"
 TRACE_ID="$(openssl rand -hex 16)"
 SPAN_ID="$(openssl rand -hex 8)"
 NOW_MS="$(python3 -c 'import time; print(int(time.time()*1000))')"

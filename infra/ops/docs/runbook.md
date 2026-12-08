@@ -1,6 +1,6 @@
 # Tier0 值班 Runbook
 
-> 入口：Grafana「Tier0 可观测性总览」`http://127.0.0.1:3001/d/tier0-overview`。
+> 入口：Grafana「Tier0 可观测性总览」`http://127.0.0.1:8711/d/tier0-overview`。
 > 所有命令在本机 `~/000mycodes/argus/infra/ops` 执行；容器均只绑 loopback。
 > 先看全局行：`Tier0 服务健康` 里 Status=0 的服务、`不可用服务数 (up=0)`、`全局 5xx 速率`。再展开对应服务行。
 
@@ -10,8 +10,8 @@
 cd ~/000mycodes/argus/infra/ops
 docker compose ps
 docker compose logs --tail=50 otel-collector prometheus grafana
-curl -fsS http://127.0.0.1:9090/-/ready
-curl -fsS http://127.0.0.1:3001/api/health
+curl -fsS http://127.0.0.1:8712/-/ready
+curl -fsS http://127.0.0.1:8711/api/health
 ```
 
 - 指标缺失先查 Prometheus `Status → Targets`，再查 collector 日志里的 `Scrape job`。
@@ -78,8 +78,8 @@ curl -fsS http://127.0.0.1:3001/api/health
 ## Trace
 
 - Grafana 左侧 `Explore` → Tempo → 按 `service.name` 查询；时间窗与告警对齐。
-- Tempo API：`curl 'http://127.0.0.1:3200/api/search?tags=service.name%3Dzeus'`。
-- 没有 trace 但指标正常：查服务的 `OTEL_EXPORTER_OTLP_ENDPOINT` 是否指向 `http://127.0.0.1:4318` 或 `otel-collector:4318`。
+- Tempo API：`curl 'http://127.0.0.1:8713/api/search?tags=service.name%3Dzeus'`。
+- 没有 trace 但指标正常：查服务的 `OTEL_EXPORTER_OTLP_ENDPOINT` 是否指向 `http://127.0.0.1:8715` 或 `otel-collector:4318`。
 - 看板 panel 8「最近 Trace（按服务）」是 table 面板，直接走 Tempo 前端 TraceQL；Trace ID 列可点开 Explore trace 视图。`traces` 面板在 Grafana 11.4 走 backend QueryData，当前 Tempo 后端不支持 TraceQL search，不要改回 `traces`。
 
 ## HTTP 探针
@@ -142,5 +142,5 @@ health + read 两条，共 18 条）：`probe_success`、`probe_http_status_code
 `Deployments` 图层按 `deploy` 标签显示。验证：
 
 ```bash
-curl -sS -u admin:admin 'http://127.0.0.1:3001/api/annotations?dashboardUID=tier0-overview'
+curl -sS -u admin:admin 'http://127.0.0.1:8711/api/annotations?dashboardUID=tier0-overview'
 ```

@@ -2,14 +2,14 @@
 # Receives OTLP/HTTP from Tier0 services over tier0-net, batches, and exports
 # to the local Tempo container. No external dial-out: every endpoint below is
 # an in-network container name. Loopback/host processes reach it via the
-# published 127.0.0.1:4318 port.
+# published 127.0.0.1:8715 port.
 receivers:
   otlp:
     protocols:
       grpc:
-        endpoint: 0.0.0.0:4317
+        endpoint: 0.0.0.0:8714
       http:
-        endpoint: 0.0.0.0:4318
+        endpoint: 0.0.0.0:8715
   prometheus:
     config:
       scrape_configs:
@@ -81,7 +81,7 @@ processors:
 
 exporters:
   otlp/tempo:
-    endpoint: tempo:4317
+    endpoint: tempo:8714
     tls:
       insecure: true
   # Prometheus exporter: re-serves the scraped metrics on 8889 for the

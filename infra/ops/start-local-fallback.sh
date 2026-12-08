@@ -16,8 +16,8 @@ if [ ! -x tempo/bin/tempo ]; then
 fi
 
 # 1. host tempo (skip if already listening)
-if lsof -nP -iTCP:3200 -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "host tempo already listening on :3200"
+if lsof -nP -iTCP:8713 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "host tempo already listening on :8713"
 else
   echo "starting host tempo ..."
   mkdir -p tempo/data/blocks tempo/data/wal
@@ -30,7 +30,7 @@ echo "starting collector container ..."
 docker rm -f otel-collector-local >/dev/null 2>&1 || true
 docker run -d --name otel-collector-local \
   --network tier0-net \
-  -p 127.0.0.1:4318:4318 \
+  -p 127.0.0.1:8715:8715 \
   -v "$PWD/otel/collector-config.local-binary.yaml:/etc/otel/config.yaml:ro" \
   --add-host host.docker.internal:host-gateway \
   otel/opentelemetry-collector-contrib:0.115.1 \

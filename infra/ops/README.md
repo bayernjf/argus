@@ -7,26 +7,26 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 
 | 容器 | 作用 | 端口（仅 127.0.0.1） |
 |---|---|---|
-| `otel-collector` | 收 OTLP（4317 gRPC / 4318 HTTP）、批处理、scrape 九个运行时组件的指标、转发（apollo 已于 2026-12-05 退役） | 4317 / 4318 |
-| `tempo` | 本地 trace 存储（monolithic，磁盘卷 `tempo-data`，保留 7 天） | 3200 查询 API |
-| `prometheus` | 本地指标后端（scrape collector 的 exporter + blackbox 探针），磁盘卷 `prometheus-data` | 9090 |
+| `otel-collector` | 收 OTLP（8714 gRPC / 8715 HTTP）、批处理、scrape 九个运行时组件的指标、转发（apollo 已于 2026-12-05 退役） | 8714 / 8715 |
+| `tempo` | 本地 trace 存储（monolithic，磁盘卷 `tempo-data`，保留 7 天） | 8713 查询 API |
+| `prometheus` | 本地指标后端（scrape collector 的 exporter + blackbox 探针），磁盘卷 `prometheus-data` | 8712 |
 | `blackbox` | HTTP 探针（9 个运行时组件的 `/metrics` + 9 个组件的 18 条关键读路径） | 仅网格内 9115 |
-| `grafana` | 看板（数据源置备指向 Prometheus + Tempo），磁盘卷 `grafana-data` | 3001 |
+| `grafana` | 看板（数据源置备指向 Prometheus + Tempo），磁盘卷 `grafana-data` | 8711 |
 
 全部容器接入既有的 `tier0-net`，业务容器用服务名 `otel-collector:4317/4318` 上报；
-主机进程用 `http://127.0.0.1:4318`。
+主机进程用 `http://127.0.0.1:8715`。
 
 指标标签模型：`exported_job` 是 6 个有指标的产品（agent-world、loom-backend、atlas、zeus、model-hub、commerce）；`component` 是 9 个运行时组件，commerce 的四个组件共享 `exported_job="commerce"`。
 
 ## 值班入口（2026-12-01 起）
 
-- **看板**：`http://127.0.0.1:3001/d/tier0-overview`（admin/admin，或 env 覆盖）。
+- **看板**：`http://127.0.0.1:8711/d/tier0-overview`（admin/admin，或 env 覆盖）。
   首屏是「全局健康 / 异常」行：9 个组件 `up` 表格（产品 + 组件两列）、不可用产品数、全局 5xx、活跃
   Run/在途分支、累计 USD 成本、最近 Trace（table，Trace ID 可点开 Explore）；下方
   9 个组件行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（产品 / 组件）」表覆盖 9 个组件。
   `Service` 变量按 6 个有指标的产品过滤，选 `commerce` 会聚合四个组件；`Trace Service` 单独按组件名过滤，因为 trace 的 `service.name` 仍是运行时组件名。底部「逐路由 HTTP 探针（关键读路径）」，
   覆盖 9 个运行时组件的 health/read 两条路径。
-- **移动值班**：`http://127.0.0.1:3001/d/tier0-mobile`（390px 宽验收，单列 6 面板；
+- **移动值班**：`http://127.0.0.1:8711/d/tier0-mobile`（390px 宽验收，单列 6 面板；
   桌面总览顶部「移动值班视图」可跳转）。
 - **Runbook**：`docs/runbook.md`，看板顶部 `Tier0 Runbook`、每个服务面板的
   Runbook / Explore traces 链接都指向对应锚点。
@@ -37,7 +37,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
   改规则后必须 `docker compose restart grafana`，改看板 JSON 10s 热加载。
 - **发布标注**：`./scripts/mark-deploy.sh <service> <version>` 调 Grafana
   `/api/annotations` 写 `deploy` 标签，看板 `Deployments` 图层显示。
-- **验收**：`curl -u admin:admin http://127.0.0.1:3001/api/health`；Prometheus
+- **验收**：`curl -u admin:admin http://127.0.0.1:8711/api/health`；Prometheus
   `up{exported_job=...}` 全部为 1（6 个产品 / 9 个组件）；
   Grafana `/api/v1/provisioning/alert-rules` 返回 14 条；`blackbox-route` 18 个 target
   全部 `probe_success=1`（200/401 均按预期）。
@@ -54,7 +54,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
   `retention_concurrency`**（更高版本字段，写入会让容器启动崩溃），`tempo/tempo.yaml` 已修正。
 - **fallback（备用，非默认）**：`start-local-fallback.sh` 用主机 darwin/arm64 Tempo 二进制
   + 临时 collector，仅在容器镜像完全拉不动时使用。它的 `otel-collector-local` 占用
-  127.0.0.1:4318，与全容器方案互斥；切换前先 `docker compose down` 并 `docker rm -f otel-collector-local`。
+  127.0.0.1:8715，与全容器方案互斥；切换前先 `docker compose down` 并 `docker rm -f otel-collector-local`。
 
 ## 启动（当前主用：全容器）
 
@@ -72,7 +72,7 @@ docker compose up -d          # 起 otel-collector + tempo（镜像已在本地�
 
 ```bash
 cd ~/000mycodes/argus/infra/ops
-./start-local-fallback.sh     # 起宿主 tempo (4327 gRPC / 3200 查询) + collector 容器 (4318)
+./start-local-fallback.sh     # 起宿主 tempo (4327 gRPC / 8713 查询) + collector 容器 (8715)
 ./smoke-test.sh               # 已验证 PASS
 ```
 
@@ -107,14 +107,14 @@ cd ~/000mycodes/argus/infra/ops
 - 阶段 4（**2026-11-15 已完成**）：agent-world 本就有 `/metrics`（Prometheus 文本格式，
   自写 metrics.ts 输出 RED + run 成本指标），经 docker-compose.local.yml 已在 tier0-net。
   collector 加 `prometheus` receiver scrape `agent-world:8791/metrics`，经 `prometheus`
-  exporter（:8889）转给 Prometheus（`prom/prometheus:3.16.0`，宿主 `127.0.0.1:9090`）。
+  exporter（:8889）转给 Prometheus（`prom/prometheus:3.16.0`，宿主 `127.0.0.1:8712`）。
   端到端实证：Prometheus 可查到 `http_requests_total` 且 label 带
   `exported_job="agent-world"`。当前 metrics 后端为 Prometheus，数据落本机 volume。
 - 阶段 5（**2026-11-15 完成**）：Grafana 看板。`grafana/grafana:11.4.0` 接
   Prometheus（默认数据源）+ Tempo，文件式置备数据源与「Tier0 可观测性总览」看板
-  （HTTP RED + run 计数/失败/成本/活跃 + 最近 trace）。loopback 绑 `127.0.0.1:3001`
+  （HTTP RED + run 计数/失败/成本/活跃 + 最近 trace）。loopback 绑 `127.0.0.1:8711`
   （宿主 3000 被占用），管理员口令默认可经 `GRAFANA_ADMIN_PASSWORD` 覆盖。
-  访问 `http://127.0.0.1:3001`（admin / admin，或按 env 覆盖值）。
+  访问 `http://127.0.0.1:8711`（admin / admin，或按 env 覆盖值）。
 - 阶段 6（**2026-11-15 完成**）：Grafana 内置告警（unified alerting，无需额外
   Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`；2026-12-01 扩为 8 条、2026-12-02 扩为 14 条，见「值班入口」）：
   ① agent-world `/metrics` 抓取失败（up=0，critical）② 5xx 速率异常（warning）

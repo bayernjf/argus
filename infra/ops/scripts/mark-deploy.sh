@@ -5,7 +5,7 @@ set -euo pipefail
 service="${1:?usage: mark-deploy.sh <service> <version> [text]}"
 version="${2:?usage: mark-deploy.sh <service> <version> [text]}"
 text="${3:-deployed $service $version}"
-grafana="${GRAFANA_URL:-http://127.0.0.1:3001}"
+grafana="${GRAFANA_URL:-http://127.0.0.1:8711}"
 user="${GRAFANA_ADMIN_USER:-admin}"
 pass="${GRAFANA_ADMIN_PASSWORD:-admin}"
 curl -fsS -u "$user:$pass" -H 'content-type: application/json' \

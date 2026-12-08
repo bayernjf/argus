@@ -29,8 +29,8 @@ services:
     volumes:
       - ./otel/collector-config.yaml:/etc/otel/config.yaml:ro
     ports:
-      - "127.0.0.1:4318:4318"   # OTLP/HTTP for host SDKs
-      - "127.0.0.1:4317:4317"   # OTLP/gRPC for host SDKs
+      - "127.0.0.1:8715:4318"   # OTLP/HTTP for host SDKs
+      - "127.0.0.1:8714:4317"   # OTLP/gRPC for host SDKs
     depends_on:
       - tempo
     networks: [tier0-net]
@@ -45,7 +45,7 @@ services:
       - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
       - tempo-data:/var/tempo
     ports:
-      - "127.0.0.1:3200:3200"   # Tempo query API, loopback only
+      - "127.0.0.1:8713:3200"   # Tempo query API, loopback only
     networks: [tier0-net]
     restart: unless-stopped
     logging: *default-logging
@@ -55,6 +55,8 @@ services:
     container_name: blackbox
     command:
       - "--config.file=/etc/blackbox/blackbox.yml"
+    ports:
+      - "127.0.0.1:8716:9115"   # blackbox exporter, loopback only
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
     extra_hosts:
@@ -73,7 +75,7 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     ports:
-      - "127.0.0.1:9090:9090"   # Prometheus UI + API, loopback only
+      - "127.0.0.1:8712:9090"   # Prometheus UI + API, loopback only
     networks: [tier0-net]
     restart: unless-stopped
     logging: *default-logging
@@ -97,7 +99,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:3001:3000"   # Grafana UI, loopback only (3000 taken by host)
+      - "127.0.0.1:8711:3000"   # Grafana UI, loopback only; host 3000 reserved for bayjf
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/etc/grafana/dashboards:ro

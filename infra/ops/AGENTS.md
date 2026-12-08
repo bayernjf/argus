@@ -29,7 +29,7 @@ Grafana、blackbox exporter，全部本地容器、loopback 绑定、稳态零�
 ```bash
 docker compose up -d          # 起本地可观测性栈
 ./smoke-test.sh               # 阶段 1 验收：发 trace 并从 Tempo 读回
-curl -u admin:admin http://127.0.0.1:3001/api/health
+curl -u admin:admin http://127.0.0.1:8711/api/health
 docker compose down           # 停止，保留数据
 docker compose down -v        # 清空数据卷（谨慎）
 ```
