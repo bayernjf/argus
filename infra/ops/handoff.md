@@ -1,19 +1,18 @@
-# Handoff — observability
+# Handoff — Argus Ops
 
 ## 待办登记（标准）
 
-> 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。完成一项改 `[x]`，并在“最近变更 / Recently shipped”留证据。
-> 最近同步：2026-12-05
+> 活跃待办以仓根 [`../../handoff.md`](../../handoff.md) 的 `## 待办登记（标准）` 为唯一入口；本表只保留模块级完成记录，详细背景见下方原有章节。
+> 最近同步：2026-12-09
 
-<!-- tier0:todos v1 -->
+<!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
 |---|---|---|---|---|---|---|---|
-| OB-01 | 其余 Tier0 服务指标接入 | done | p2 | self | model-hub / growth-agent / ops-console / agent-ops / agent-world 五服务均端到端现测：前四者 `*_up=1` 抓到样本；agent-world `runs_total{status="done"}=1` 经 collector 抓到 | `observability/handoff.md` | 2026-11-27 |
-| OB-02 | 真实告警渠道 | planned | p3 | owner | 后置：当前 Grafana 默认本地假 sink；owner 后续提供飞书/微信/Slack webhook 覆盖 `GRAFANA_ALERT_WEBHOOK_URL` | `docker-compose.yml` 本地假 sink | 2026-12-03 |
-| OB-03 | 逐路由探针与移动看板 | done | p2 | self | `blackbox-route` 18 条关键读路径 + panel 91 + mobile 看板；三条路由告警 `health=ok` | `observability/docs/ui-ux-review-2026-12-01.md` | 2026-12-02 |
+| OB-01 | 其余 Tier0 服务指标接入 | done | p2 | self | model-hub / growth-agent / ops-console / agent-ops / agent-world 五服务均端到端现测：前四者 `*_up=1` 抓到样本；agent-world `runs_total{status="done"}=1` 经 collector 抓到 | `infra/ops/handoff.md` | 2026-11-27 |
+| OB-03 | 逐路由探针与移动看板 | done | p2 | self | `blackbox-route` 18 条关键读路径 + panel 91 + mobile 看板；三条路由告警 `health=ok` | `infra/ops/docs/ui-ux-review-2026-12-01.md` | 2026-12-02 |
 | OB-04 | apollo 退役后的采集清理 | done | p2 | self | Prometheus / collector / alert / overview / mobile / runbook 移除 apollo；服务端点从 10 降到 9；Grafana `Service` 变量改为 6 个产品选项（commerce 聚合四个组件端点） | `infra/ops/prometheus/prometheus.yml`、`infra/ops/otel/collector-config.yaml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
 | OB-05 | commerce 四端点统一到 commerce 产品标签 | done | p2 | self | collector 用单个 `job_name=commerce` 抓四个组件，`component` 保留 `commerce-os` / `growth-os` / `growth-agent` / `ops-console`；blackbox 的 `service` 统一为 `commerce`；看板 `Service` 6 产品，`Trace Service` 保留组件映射；`tier0-service-down` 按产品计数 | `infra/ops/otel/collector-config.yaml`、`infra/ops/prometheus/prometheus.yml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
-<!-- /tier0:todos -->
+<!-- /tier:todos -->
 
 ### 已完成（历史）
 

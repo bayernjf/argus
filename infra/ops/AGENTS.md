@@ -1,4 +1,4 @@
-# AGENTS.md — observability
+# AGENTS.md — Argus Ops
 
 本仓库是 000mycodes Tier 0 的**本地可观测性栈**：OTel Collector、Tempo、Prometheus、
 Grafana、blackbox exporter，全部本地容器、loopback 绑定、稳态零外部网络调用。
@@ -7,7 +7,7 @@ Grafana、blackbox exporter，全部本地容器、loopback 绑定、稳态零�
 ## 先读
 
 1. `README.md`：组件、端口、启动、看板、告警、验收。
-2. `handoff.md`：当前状态与唯一活跃待办入口。
+2. `../../handoff.md`：仓根唯一活跃待办入口；`handoff.md`：本模块详情与完成记录。
 3. `docs/README.md`：本仓文档地图。
 4. 值班/故障处理：`docs/runbook.md`。
 5. 全局规范：
