@@ -53,7 +53,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(count by (exported_job) (up{exported_job=~\"agent-world|loom-backend|atlas|zeus|model-hub|commerce\"} == 0)) or vector(0)",
+          "expr": "count(count by (exported_job) (up{exported_job=~\"loom-backend|atlas|zeus|model-hub|commerce\"} == 0)) or vector(0)",
           "instant": true,
           "format": "table"
         }
@@ -155,7 +155,7 @@
       "id": 3,
       "type": "stat",
       "title": "全局 5xx 速率",
-      "description": "仅 agent-world / loom-backend 有应用内 HTTP 指标；其余组件看路由探针状态。",
+      "description": "仅 loom-backend 有应用内 HTTP 指标；其余组件看路由探针状态。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -233,7 +233,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min by (exported_job) (up{exported_job=~\"agent-world|loom-backend|atlas|zeus|model-hub|commerce\"})",
+          "expr": "min by (exported_job) (up{exported_job=~\"loom-backend|atlas|zeus|model-hub|commerce\"})",
           "instant": true,
           "format": "table"
         }

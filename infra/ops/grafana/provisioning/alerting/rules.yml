@@ -1,6 +1,6 @@
 # Grafana alert rules (OTel plan 阶段 6) — file provisioning.
 # Evaluated against Prometheus (datasource uid=prometheus). Covers availability,
-# HTTP RED for the two services exposing HTTP histograms, agent-world run failures,
+# HTTP RED for the services exposing HTTP histograms, run failures,
 # and zeus / ops-console business backlogs. Notifications use the local webhook
 # contact point; set GRAFANA_ALERT_WEBHOOK_URL for a real channel.
 #
@@ -27,7 +27,7 @@ groups:
               expr: |
                 (
                   (
-                    count(count by (exported_job) (up{exported_job=~"agent-world|loom-backend|atlas|zeus|model-hub|commerce"} == 0))
+                    count(count by (exported_job) (up{exported_job=~"loom-backend|atlas|zeus|model-hub|commerce"} == 0))
                     or vector(0)
                   )
                   +
@@ -49,37 +49,6 @@ groups:
           threshold: "count(count by (exported_job)(up==0)) > 0，持续 1m"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md"
           dashboard_url: "http://127.0.0.1:8711/d/tier0-overview"
-
-      - uid: tier0-agent-world-http-5xx
-        title: agent-world HTTP 5xx 速率异常
-        condition: A
-        data:
-          - refId: A
-            datasourceUid: prometheus
-            relativeTimeRange:
-              from: 300
-              to: 0
-            model:
-              expr: |
-                (
-                  (
-                    sum(rate(http_requests_total{exported_job="agent-world",status=~"5.."}[5m]))
-                    or vector(0)
-                  ) > 0.05
-                ) or vector(0)
-              refId: A
-              instant: true
-        noDataState: NoData
-        execErrState: Error
-        for: 2m
-        labels:
-          severity: warning
-          service: agent-world
-        annotations:
-          summary: "agent-world 5xx > 0.05 req/s（5m）"
-          threshold: "sum(rate(http_requests_total{status=~\"5..\"}[5m])) > 0.05"
-          runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world"
-          dashboard_url: "http://127.0.0.1:8711/d/tier0-overview?var-service=agent-world"
 
       - uid: tier0-loom-http-5xx
         title: loom-backend HTTP 5xx 速率异常
@@ -112,37 +81,6 @@ groups:
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#loom-backend"
           dashboard_url: "http://127.0.0.1:8711/d/tier0-overview?var-service=loom-backend"
 
-      - uid: tier0-agent-world-http-latency
-        title: agent-world HTTP P95 延迟超阈值
-        condition: A
-        data:
-          - refId: A
-            datasourceUid: prometheus
-            relativeTimeRange:
-              from: 300
-              to: 0
-            model:
-              expr: |
-                (
-                  (
-                    histogram_quantile(0.95, sum(rate(http_request_duration_ms_bucket{exported_job="agent-world"}[5m])) by (le))
-                    or vector(0)
-                  ) > 1000
-                ) or vector(0)
-              refId: A
-              instant: true
-        noDataState: NoData
-        execErrState: Error
-        for: 5m
-        labels:
-          severity: warning
-          service: agent-world
-        annotations:
-          summary: "agent-world HTTP P95 > 1000ms（5m）"
-          threshold: "histogram_quantile(0.95, rate(http_request_duration_ms_bucket[5m])) > 1000"
-          runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world"
-          dashboard_url: "http://127.0.0.1:8711/d/tier0-overview?var-service=agent-world"
-
       - uid: tier0-loom-http-latency
         title: loom-backend HTTP P95 延迟超阈值
         condition: A
@@ -173,38 +111,6 @@ groups:
           threshold: "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) * 1000 > 1000"
           runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#loom-backend"
           dashboard_url: "http://127.0.0.1:8711/d/tier0-overview?var-service=loom-backend"
-
-      - uid: tier0-run-failed-spike
-        title: agent-world Run 失败率异常
-        condition: A
-        data:
-          - refId: A
-            datasourceUid: prometheus
-            relativeTimeRange:
-              from: 300
-              to: 0
-            model:
-              expr: |
-                (
-                  (
-                    (sum(rate(runs_failed_total{exported_job="agent-world"}[5m])) or vector(0))
-                    /
-                    clamp_min((sum(rate(runs_total{exported_job="agent-world"}[5m])) or vector(0)), 0.001)
-                  ) > 0.5
-                ) or vector(0)
-              refId: A
-              instant: true
-        noDataState: NoData
-        execErrState: Error
-        for: 5m
-        labels:
-          severity: warning
-          service: agent-world
-        annotations:
-          summary: "agent-world Run 失败占比 > 50%（5m）"
-          threshold: "rate(runs_failed_total[5m]) / rate(runs_total[5m]) > 0.5"
-          runbook_url: "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world"
-          dashboard_url: "http://127.0.0.1:8711/d/tier0-overview?var-service=agent-world"
 
       - uid: tier0-zeus-queue-backlog
         title: zeus 分支队列积压

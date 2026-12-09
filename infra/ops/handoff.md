@@ -12,6 +12,8 @@
 | OB-03 | 逐路由探针与移动看板 | done | p2 | self | `blackbox-route` 18 条关键读路径 + panel 91 + mobile 看板；三条路由告警 `health=ok` | `infra/ops/docs/ui-ux-review-2026-12-01.md` | 2026-12-02 |
 | OB-04 | apollo 退役后的采集清理 | done | p2 | self | Prometheus / collector / alert / overview / mobile / runbook 移除 apollo；服务端点从 10 降到 9；Grafana `Service` 变量改为 6 个产品选项（commerce 聚合四个组件端点） | `infra/ops/prometheus/prometheus.yml`、`infra/ops/otel/collector-config.yaml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
 | OB-05 | commerce 四端点统一到 commerce 产品标签 | done | p2 | self | collector 用单个 `job_name=commerce` 抓四个组件，`component` 保留 `commerce-os` / `growth-os` / `growth-agent` / `ops-console`；blackbox 的 `service` 统一为 `commerce`；看板 `Service` 6 产品，`Trace Service` 保留组件映射；`tier0-service-down` 按产品计数 | `infra/ops/otel/collector-config.yaml`、`infra/ops/prometheus/prometheus.yml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
+| OB-06 | agent-world 退出监控、抓取目标改容器真名 | done | p2 | self | 删 agent-world 的 collector job、1 条 `/metrics` 探针、2 条路由探针与 3 条告警（14→11）；8 个 target 由 compose 别名改为容器真名（`infra-backend-1`、`atlas-atlas-1`、`commerce-os-commerce-os-1`、`growth-agent-orchestrator-1` 等）；agent-world 容器已 `compose stop`（保留卷）；实测 `up==1` 33、`probe_success` 24/24 | `infra/ops/otel/collector-config.yaml`、`infra/ops/prometheus/prometheus.yml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-09 |
+| OB-07 | OTLP 内部端口回归修复 | done | p1 | self | `a1417d4` 误把 collector 内部监听 4317/4318 与 tempo exporter 端点一并改成 8714/8715，trace 链路断（`smoke-test.sh` rc=52、日志 `tempo:8714 connection refused`）；回改为 4317/4318 与 `tempo:4317`，宿主映射 8714/8715→4317/4318 不变；`smoke-test.sh` PASS | `infra/ops/otel/collector-config.yaml` | 2026-12-09 |
 <!-- /tier:todos -->
 
 ### 已完成（历史）

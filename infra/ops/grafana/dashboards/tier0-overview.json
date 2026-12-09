@@ -101,7 +101,7 @@
       "repeat": null,
       "title": "全局健康 / 异常（值班第一屏）",
       "type": "row",
-      "description": "首屏只看全局：9 个服务健康、抓取失败、5xx、活跃 Run、USD 成本；服务行默认折叠。"
+      "description": "首屏只看全局：8 个服务健康、抓取失败、5xx、活跃 Run、USD 成本；服务行默认折叠。"
     },
     {
       "datasource": {
@@ -214,7 +214,7 @@
         }
       ],
       "title": "Tier0 产品 / 组件健康（1=healthy / 0=down）",
-      "description": "统一以 Prometheus up 为准：1=healthy，0=down。9 个组件均经 otel-collector 抓取，带 exported_job（产品）+ component（组件）；选择单个产品时只显示其组件。",
+      "description": "统一以 Prometheus up 为准：1=healthy，0=down。8 个组件均经 otel-collector 抓取，带 exported_job（产品）+ component（组件）；选择单个产品时只显示其组件。",
       "type": "table",
       "transformations": [
         {
@@ -436,7 +436,7 @@
       ],
       "title": "活跃 Run / 在途分支",
       "type": "stat",
-      "description": "agent-world 活跃 Run + zeus 在途分支；累计快照。"
+      "description": "zeus 在途分支 + 活跃 Run；累计快照。"
     },
     {
       "datasource": {
@@ -499,7 +499,7 @@
       ],
       "title": "累计成本 (USD)",
       "type": "stat",
-      "description": "仅 USD 口径：agent-world / model-hub / growth-agent；不含 commerce CNY。"
+      "description": "仅 USD 口径：model-hub / growth-agent；不含 commerce CNY。"
     },
     {
       "datasource": {
@@ -555,625 +555,6 @@
         },
         "overrides": []
       }
-    },
-    {
-      "collapsed": true,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 20
-      },
-      "id": 80,
-      "panels": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "reqps"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 0
-          },
-          "id": 1,
-          "options": {
-            "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum by (method, status) (rate(http_requests_total{exported_job=~\"$service\"}[5m]))",
-              "legendFormat": "{{method}} {{status}}",
-              "refId": "A"
-            }
-          ],
-          "title": "agent-world HTTP 请求速率 (req/s)",
-          "type": "timeseries",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            },
-            {
-              "title": "Explore traces",
-              "url": "http://127.0.0.1:8711/explore?orgId=1&left=%5B%22now-1h%22,%22now%22%5D",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "reqps"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 0
-          },
-          "id": 2,
-          "options": {
-            "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(rate(http_requests_total{exported_job=~\"$service\",status=~\"5..\"}[5m])) or vector(0)",
-              "legendFormat": "5xx",
-              "refId": "A"
-            }
-          ],
-          "title": "agent-world 5xx 错误速率 (/s)",
-          "type": "timeseries",
-          "description": "按 HTTP status=5xx 的 5m rate；单位 req/s。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "ms"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 24,
-            "x": 0,
-            "y": 8
-          },
-          "id": 3,
-          "options": {
-            "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_ms_bucket{exported_job=~\"$service\"}[5m])) by (le))",
-              "legendFormat": "P50",
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "histogram_quantile(0.90, sum(rate(http_request_duration_ms_bucket{exported_job=~\"$service\"}[5m])) by (le))",
-              "legendFormat": "P90",
-              "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_ms_bucket{exported_job=~\"$service\"}[5m])) by (le))",
-              "legendFormat": "P99",
-              "refId": "C"
-            }
-          ],
-          "title": "agent-world 请求延迟 P50/P90/P99 (ms)",
-          "type": "timeseries",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 12,
-            "x": 0,
-            "y": 16
-          },
-          "id": 4,
-          "options": {
-            "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum by (status) (runs_total{exported_job=~\"$service\"})",
-              "legendFormat": "{{status}}",
-              "refId": "A"
-            }
-          ],
-          "title": "agent-world Run 累计（按终态）",
-          "type": "timeseries",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 4,
-            "x": 12,
-            "y": 16
-          },
-          "id": 5,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(runs_failed_total{exported_job=~\"$service\"})",
-              "refId": "A"
-            }
-          ],
-          "title": "Run 失败累计",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "currencyUSD"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 4,
-            "x": 16,
-            "y": 16
-          },
-          "id": 6,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(runs_cost_usd_total{exported_job=~\"$service\"})",
-              "refId": "A"
-            }
-          ],
-          "title": "累计成本 (USD)",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 4,
-            "x": 20,
-            "y": 16
-          },
-          "id": 7,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(runs_active{exported_job=~\"$service\"})",
-              "refId": "A"
-            }
-          ],
-          "title": "活跃 Run",
-          "type": "stat",
-          "description": "指标口径见标题；时间序列默认 5m rate，累计值为进程启动以来。service 变量过滤 exported_job。 单位/口径见标题；service 变量过滤 exported_job。",
-          "links": [
-            {
-              "title": "Runbook",
-              "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-              "targetBlank": true
-            }
-          ]
-        }
-      ],
-      "repeat": null,
-      "title": "agent-world · 展开查看",
-      "type": "row",
-      "links": [
-        {
-          "title": "Runbook",
-          "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#agent-world",
-          "targetBlank": true
-        }
-      ]
     },
     {
       "collapsed": true,
@@ -3889,7 +3270,7 @@
       "id": 90,
       "type": "table",
       "title": "HTTP 探针（产品 / 组件）",
-      "description": "Blackbox 探测各组件 /metrics；覆盖 9 个运行时组件的 HTTP 可用性、状态码与端到端耗时；service=产品，component=组件。",
+      "description": "Blackbox 探测各组件 /metrics；覆盖 8 个运行时组件的 HTTP 可用性、状态码与端到端耗时；service=产品，component=组件。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4019,7 +3400,7 @@
       "id": 91,
       "type": "table",
       "title": "逐路由 HTTP 探针（产品 / 组件）",
-      "description": "Blackbox 对 9 个运行时组件的关键读路径做合成探测（每组件 health + read 两条）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；agent-world / loom-backend 的应用内指标仍在其产品行。",
+      "description": "Blackbox 对 8 个运行时组件的关键读路径做合成探测（每组件 health + read 两条）。401/403 视为预期鉴权挑战，5xx/连接失败才是故障。状态码与耗时来自边缘探针，不是应用内真实流量 5xx 速率；loom-backend 的应用内指标仍在其产品行。",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4218,14 +3599,14 @@
         "name": "service",
         "label": "Service",
         "type": "custom",
-        "query": "agent-world,loom-backend,atlas,zeus,model-hub,commerce",
+        "query": "loom-backend,atlas,zeus,model-hub,commerce",
         "current": {
           "selected": true,
           "text": "All",
           "value": "$__all"
         },
         "includeAll": true,
-        "allValue": "(agent-world|loom-backend|atlas|zeus|model-hub|commerce)",
+        "allValue": "(loom-backend|atlas|zeus|model-hub|commerce)",
         "multi": true,
         "options": [],
         "hide": 0,
@@ -4236,14 +3617,14 @@
         "name": "trace_service",
         "label": "Trace Service",
         "type": "custom",
-        "query": "agent-world,loom-backend,atlas,zeus,model-hub,commerce : (commerce-os|growth-os|growth-agent|ops-console)",
+        "query": "loom-backend,atlas,zeus,model-hub,commerce : (commerce-os|growth-os|growth-agent|ops-console)",
         "current": {
           "selected": true,
           "text": "All",
           "value": "$__all"
         },
         "includeAll": true,
-        "allValue": "(agent-world|loom-backend|atlas|zeus|model-hub|commerce-os|growth-os|growth-agent|ops-console)",
+        "allValue": "(loom-backend|atlas|zeus|model-hub|commerce-os|growth-os|growth-agent|ops-console)",
         "multi": true,
         "options": [],
         "hide": 0,

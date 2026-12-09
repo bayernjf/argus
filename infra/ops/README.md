@@ -7,39 +7,39 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 
 | 容器 | 作用 | 端口（仅 127.0.0.1） |
 |---|---|---|
-| `otel-collector` | 收 OTLP（8714 gRPC / 8715 HTTP）、批处理、scrape 九个运行时组件的指标、转发（apollo 已于 2026-12-05 退役） | 8714 / 8715 |
+| `otel-collector` | 收 OTLP（8714 gRPC / 8715 HTTP）、批处理、scrape 八个运行时组件的指标、转发（apollo 2026-12-05、agent-world 2026-12-09 退役） | 8714 / 8715 |
 | `tempo` | 本地 trace 存储（monolithic，磁盘卷 `tempo-data`，保留 7 天） | 8713 查询 API |
 | `prometheus` | 本地指标后端（scrape collector 的 exporter + blackbox 探针），磁盘卷 `prometheus-data` | 8712 |
-| `blackbox` | HTTP 探针（9 个运行时组件的 `/metrics` + 9 个组件的 18 条关键读路径） | 仅网格内 9115 |
+| `blackbox` | HTTP 探针（8 个运行时组件的 `/metrics` + 8 个组件的 16 条关键读路径） | 仅网格内 9115 |
 | `grafana` | 看板（数据源置备指向 Prometheus + Tempo），磁盘卷 `grafana-data` | 8711 |
 
 全部容器接入既有的 `tier0-net`，业务容器用服务名 `otel-collector:4317/4318` 上报；
 主机进程用 `http://127.0.0.1:8715`。
 
-指标标签模型：`exported_job` 是 6 个有指标的产品（agent-world、loom-backend、atlas、zeus、model-hub、commerce）；`component` 是 9 个运行时组件，commerce 的四个组件共享 `exported_job="commerce"`。
+指标标签模型：`exported_job` 是 5 个有指标的产品（loom-backend、atlas、zeus、model-hub、commerce）；`component` 是 8 个运行时组件，commerce 的四个组件共享 `exported_job="commerce"`。
 
 ## 值班入口（2026-12-01 起）
 
 - **看板**：`http://127.0.0.1:8711/d/tier0-overview`（admin/admin，或 env 覆盖）。
-  首屏是「全局健康 / 异常」行：9 个组件 `up` 表格（产品 + 组件两列）、不可用产品数、全局 5xx、活跃
+  首屏是「全局健康 / 异常」行：8 个组件 `up` 表格（产品 + 组件两列）、不可用产品数、全局 5xx、活跃
   Run/在途分支、累计 USD 成本、最近 Trace（table，Trace ID 可点开 Explore）；下方
-  9 个组件行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（产品 / 组件）」表覆盖 9 个组件。
-  `Service` 变量按 6 个有指标的产品过滤，选 `commerce` 会聚合四个组件；`Trace Service` 单独按组件名过滤，因为 trace 的 `service.name` 仍是运行时组件名。底部「逐路由 HTTP 探针（关键读路径）」，
-  覆盖 9 个运行时组件的 health/read 两条路径。
+  8 个组件行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（产品 / 组件）」表覆盖 8 个组件。
+  `Service` 变量按 5 个有指标的产品过滤，选 `commerce` 会聚合四个组件；`Trace Service` 单独按组件名过滤，因为 trace 的 `service.name` 仍是运行时组件名。底部「逐路由 HTTP 探针（关键读路径）」，
+  覆盖 8 个运行时组件的 health/read 两条路径。
 - **移动值班**：`http://127.0.0.1:8711/d/tier0-mobile`（390px 宽验收，单列 6 面板；
   桌面总览顶部「移动值班视图」可跳转）。
 - **Runbook**：`docs/runbook.md`，看板顶部 `Tier0 Runbook`、每个服务面板的
   Runbook / Explore traces 链接都指向对应锚点。
-- **告警**：`grafana/provisioning/alerting/rules.yml` 共 14 条（`tier0-service-down`
-  + agent-world/loom 的 5xx 与 P95 + Run 失败率 + zeus 队列 + ops-console 通知失败
+- **告警**：`grafana/provisioning/alerting/rules.yml` 共 11 条（`tier0-service-down`
+  + loom 的 5xx 与 P95 + zeus 队列 + ops-console 通知失败
   + blackbox 的 `/metrics` 探针 down/5xx/延迟 + 逐路由探针 down/5xx/延迟）。每条带
   `severity` 标签和 `runbook_url`/`threshold` 注解；`NoData` 不触发。
   改规则后必须 `docker compose restart grafana`，改看板 JSON 10s 热加载。
 - **发布标注**：`./scripts/mark-deploy.sh <service> <version>` 调 Grafana
   `/api/annotations` 写 `deploy` 标签，看板 `Deployments` 图层显示。
 - **验收**：`curl -u admin:admin http://127.0.0.1:8711/api/health`；Prometheus
-  `up{exported_job=...}` 全部为 1（6 个产品 / 9 个组件）；
-  Grafana `/api/v1/provisioning/alert-rules` 返回 14 条；`blackbox-route` 18 个 target
+  `up{exported_job=...}` 全部为 1（5 个产品 / 8 个组件）；
+  Grafana `/api/v1/provisioning/alert-rules` 返回 11 条；`blackbox-route` 16 个 target
   全部 `probe_success=1`（200/401 均按预期）。
 
 
@@ -116,7 +116,7 @@ cd ~/000mycodes/argus/infra/ops
   （宿主 3000 被占用），管理员口令默认可经 `GRAFANA_ADMIN_PASSWORD` 覆盖。
   访问 `http://127.0.0.1:8711`（admin / admin，或按 env 覆盖值）。
 - 阶段 6（**2026-11-15 完成**）：Grafana 内置告警（unified alerting，无需额外
-  Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`；2026-12-01 扩为 8 条、2026-12-02 扩为 14 条，见「值班入口」）：
+  Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`；2026-12-01 扩为 8 条、2026-12-02 扩为 14 条，2026-12-09 agent-world 退役后收缩为 11 条，见「值班入口」）：
   ① agent-world `/metrics` 抓取失败（up=0，critical）② 5xx 速率异常（warning）
   ③ Run 失败率异常（warning）。接触点（`contact-points.yml`）为单一 webhook，默认
   指向本地 loopback 假接收端 `scripts/fake-alert-receiver.mjs`（:9099），真实外部渠道
