@@ -1,0 +1,100 @@
+# Prometheus — the local metrics backend (OTel plan phase 4).
+#
+# It scrapes the collector's Prometheus exporter (port 8889) and runs blackbox
+# HTTP probes against all nine live Tier0 service endpoints. Single metrics backend for the
+# stack, no external dial-out.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8889"]
+
+  # Blackbox HTTP probes. One probe per Tier0 runtime endpoint, each against
+  # the already-exposed /metrics endpoint; `service` is the product label and
+  # `component` keeps the runtime service name for drill-down.
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://agent-world:8791/metrics"]
+        labels: { service: agent-world, component: agent-world }
+      - targets: ["http://backend:8000/metrics"]
+        labels: { service: loom-backend, component: loom-backend }
+      - targets: ["http://atlas:8000/metrics"]
+        labels: { service: atlas, component: atlas }
+      - targets: ["http://zeus:8787/metrics"]
+        labels: { service: zeus, component: zeus }
+      - targets: ["http://commerce-os:8787/metrics"]
+        labels: { service: commerce, component: commerce-os }
+      - targets: ["http://growth-os:8788/metrics"]
+        labels: { service: commerce, component: growth-os }
+      - targets: ["http://model-hub:8791/metrics"]
+        labels: { service: model-hub, component: model-hub }
+      - targets: ["http://orchestrator:8790/metrics"]
+        labels: { service: commerce, component: growth-agent }
+      - targets: ["http://ops-console:3022/metrics"]
+        labels: { service: commerce, component: ops-console }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # Per-route HTTP probes for key read paths. These are edge probes, not
+  # application-internal request counters: a 5xx here proves the route is
+  # broken, but it cannot measure the 5xx rate of real user traffic. Services
+  # that expose http_requests_total keep that richer signal in their own rows.
+  - job_name: blackbox-route
+    metrics_path: /probe
+    params:
+      module: [http_route]
+    static_configs:
+      - targets: ["http://agent-world:8791/api/health"]
+        labels: { service: agent-world, component: agent-world, route: /api/health, probe: health }
+      - targets: ["http://agent-world:8791/api/v1/dashboard"]
+        labels: { service: agent-world, component: agent-world, route: /api/v1/dashboard, probe: read }
+      - targets: ["http://backend:8000/healthz"]
+        labels: { service: loom-backend, component: loom-backend, route: /healthz, probe: health }
+      - targets: ["http://backend:8000/openapi.json"]
+        labels: { service: loom-backend, component: loom-backend, route: /openapi.json, probe: read }
+      - targets: ["http://atlas:8000/api/health"]
+        labels: { service: atlas, component: atlas, route: /api/health, probe: health }
+      - targets: ["http://atlas:8000/openapi.json"]
+        labels: { service: atlas, component: atlas, route: /openapi.json, probe: read }
+      - targets: ["http://zeus:8787/healthz"]
+        labels: { service: zeus, component: zeus, route: /healthz, probe: health }
+      - targets: ["http://zeus:8787/api/roster/public"]
+        labels: { service: zeus, component: zeus, route: /api/roster/public, probe: read }
+      - targets: ["http://commerce-os:8787/healthz"]
+        labels: { service: commerce, component: commerce-os, route: /healthz, probe: health }
+      - targets: ["http://commerce-os:8787/api/v1/storefront/catalog"]
+        labels: { service: commerce, component: commerce-os, route: /api/v1/storefront/catalog, probe: read }
+      - targets: ["http://growth-os:8788/healthz"]
+        labels: { service: commerce, component: growth-os, route: /healthz, probe: health }
+      - targets: ["http://growth-os:8788/api/v1/research/topics"]
+        labels: { service: commerce, component: growth-os, route: /api/v1/research/topics, probe: read }
+      - targets: ["http://model-hub:8791/healthz"]
+        labels: { service: model-hub, component: model-hub, route: /healthz, probe: health }
+      - targets: ["http://model-hub:8791/pub/v1/models"]
+        labels: { service: model-hub, component: model-hub, route: /pub/v1/models, probe: read }
+      - targets: ["http://orchestrator:8790/healthz"]
+        labels: { service: commerce, component: growth-agent, route: /healthz, probe: health }
+      - targets: ["http://orchestrator:8790/metrics"]
+        labels: { service: commerce, component: growth-agent, route: /metrics, probe: read }
+      - targets: ["http://ops-console:3022/healthz"]
+        labels: { service: commerce, component: ops-console, route: /healthz, probe: health }
+      - targets: ["http://ops-console:3022/api/health"]
+        labels: { service: commerce, component: ops-console, route: /api/health, probe: read }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

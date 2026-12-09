@@ -1,11 +1,16 @@
 # Argus
 
-macOS 本地多目标 AI 回复监控台。
+macOS 本地监控平台：桌面 AI 回复监控（Argus Desktop）+ 本地可观测性与值班（Argus Ops）。
 
 Argus 把多个目标软件窗口收进一个 Dashboard：每个目标软件一张监控卡片，卡片展示实时缩略图和 AI 回复状态；点击缩略图切换到对应目标软件窗口。首版只做 macOS，本地优先，不上传屏幕内容。
 
+本仓含两个模块：
+
+- **Argus Desktop**：macOS 多目标 AI 回复监控台（`Sources/`、`Tests/`，Swift）。
+- **Argus Ops**：本地可观测性与值班（`infra/ops/`，由原 `observability` 仓于 2026-12-04 并入）。
+
 - 产品名：Argus（内部定名，2026-11-21）
-- Tier：Tier 2（一般项目）
+- Tier：Tier 0（本地监控平台，2026-12-04 由 Tier 2 升入）
 - 当前阶段：M4 内部 Alpha 已完成（2026-11-22）。3 目标 active OCR 4h 平均 5.92%，豆包真实视觉链路与隐私检查通过；FR-11 的 D03/D04 已实机、D01/D07 由单测覆盖；M5 签名/公证/分发按“只自用”暂缓
 - 仓库：https://github.com/bayernjf/argus
 
