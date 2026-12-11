@@ -1,0 +1,60 @@
+# Loki — local log store (T0-M5, log pipeline phase).
+#
+# Single-binary, filesystem-backed, loopback-only (published as 127.0.0.1:8710).
+# Retention is 7 days: application logs are a debugging surface, not an audit
+# record — decision/audit facts stay in each product's append-only store
+# (zeus audit.jsonl, atlas audit.py, commerce event-log, auriga session events)
+# and are only *linked* from here. No external network calls.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: warn
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2026-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  retention_period: 168h
+  # The shipper reads each container's existing log history on first attach;
+  # on a stack that has been up for weeks those lines are older than the
+  # retention window. Accept them (compactor trims them at the next cycle)
+  # instead of failing the whole batch.
+  reject_old_samples: false
+  allow_structured_metadata: true
+  volume_enabled: true
+
+ingester:
+  # Backfill guard: match the retention window so the shipper's one-time read
+  # of existing container logs is accepted instead of rejected as
+  # "entry too far behind" (default is 2h).
+  max_chunk_age: 168h
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+  compaction_interval: 10m
+
+analytics:
+  reporting_enabled: false

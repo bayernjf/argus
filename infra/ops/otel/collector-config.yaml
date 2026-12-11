@@ -28,15 +28,15 @@ receivers:
         # zeus (phase 8): the decision runtime's own concurrency accounting,
         # projected to Prometheus text by src/observability/prometheus.ts. Same
         # snapshot as the bearer-only /api/metrics, so the dashboard and the
-        # operator deck can never disagree. No authorization block: zeus leaves
-        # ZEUS_METRICS_TOKEN unset on tier0-net and publishes only on loopback
-        # (127.0.0.1:18787). If that token is ever set, add
-        # `authorization: {credentials: ...}` here from an env var, not a literal.
+        # operator deck can never disagree. The Tier0 daily runtime is the
+        # launchd instance on the host (8790), not the stale `zeus` container
+        # (8787) from the demo stack; T0-M4 must observe the instance that
+        # actually dispatches board cards.
         - job_name: zeus
           scrape_interval: 15s
           metrics_path: /metrics
           static_configs:
-            - targets: ["zeus:8787"]
+            - targets: ["host.docker.internal:8790"]
               labels: { component: zeus }
         # commerce (phase 9): one product label for the four runtime
         # components. `component` keeps the runtime service name for drill-down;
@@ -83,6 +83,13 @@ exporters:
   # Prometheus backend to scrape. Single metrics fan-out point.
   prometheus:
     endpoint: 0.0.0.0:8889
+  # OTLP logs -> Loki (T0-M5). Container stdout is shipped by Alloy through the
+  # Docker API; this exporter covers the other direction: services that emit
+  # OTLP log records themselves land in the same store, same query surface.
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
   # Fail-soft debug outlet: if Tempo is down, logs the spans instead of
   # blocking. Services already treat export failures as non-fatal.
   debug:
@@ -101,3 +108,7 @@ service:
       receivers: [prometheus]
       processors: [memory_limiter, batch]
       exporters: [prometheus, debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/loki]

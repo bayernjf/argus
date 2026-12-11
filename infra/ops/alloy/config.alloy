@@ -1,0 +1,70 @@
+// Grafana Alloy — Docker log shipping into local Loki (T0-M5).
+//
+// Why Alloy instead of promtail: on Docker Desktop for macOS the container log
+// files live inside the VM and cannot be bind-mounted, so a file-based scrape is
+// impossible. Alloy reads logs through the Docker API instead (the socket is
+// mounted read-only), which works unchanged on macOS and on Linux.
+//
+// Label policy: only container/compose coordinate labels. No log body is parsed
+// into labels, so nothing secret can become an index key. Application logs go to
+// Loki; audit/decision facts stay in the products' own append-only stores.
+
+discovery.docker "tier0" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "15s"
+}
+
+discovery.relabel "tier0" {
+  targets = discovery.docker.tier0.targets
+
+  // "/zeus" -> "zeus"
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  // Keep the stack's own plumbing out of the index: Alloy's and Loki's own
+  // chatter is noise when you are debugging a product run.
+  rule {
+    source_labels = ["container"]
+    regex         = "(alloy|loki)"
+    action        = "drop"
+  }
+}
+
+loki.source.docker "tier0" {
+  host             = "unix:///var/run/docker.sock"
+  targets          = discovery.relabel.tier0.output
+  labels           = { job = "docker" }
+  relabel_rules    = discovery.relabel.tier0.rules
+  refresh_interval = "15s"
+  forward_to       = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+// The Tier0 zeus runtime is a launchd process on the host, not a container, so
+// the Docker discovery above cannot see its logs. Mount its log directory and
+// tail it here with the same `container="zeus"` label the dashboard queries.
+loki.source.file "zeus_host" {
+  targets = [
+    { __path__ = "/var/log/zeus/serve.log", container = "zeus", job = "zeus-host" },
+    { __path__ = "/var/log/zeus/daily.log", container = "zeus", job = "zeus-host" },
+  ]
+  forward_to = [loki.write.local.receiver]
+}

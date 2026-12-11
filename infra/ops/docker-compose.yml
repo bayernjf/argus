@@ -26,6 +26,10 @@ services:
     image: otel/opentelemetry-collector-contrib:0.115.1
     container_name: otel-collector
     command: ["--config=/etc/otel/config.yaml"]
+    # The Tier0 zeus runtime runs under launchd on the host (127.0.0.1:8790),
+    # not in this compose project; host-gateway lets the collector scrape it.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./otel/collector-config.yaml:/etc/otel/config.yaml:ro
     ports:
@@ -46,6 +50,46 @@ services:
       - tempo-data:/var/tempo
     ports:
       - "127.0.0.1:8713:3200"   # Tempo query API, loopback only
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Loki: local log store (T0-M5). 7-day retention, filesystem backend,
+  # loopback-only. Audit/decision facts do NOT live here — they stay in each
+  # product's append-only store and are linked from logs, not merged into them.
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: loki
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:8710:3100"   # Loki HTTP API, loopback only
+    networks: [tier0-net]
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Alloy: Docker log shipper. Reads container logs through the Docker API
+  # (path-based scraping is impossible on Docker Desktop for macOS, where log
+  # files live inside the VM), then pushes to Loki. Read-only socket mount.
+  alloy:
+    image: grafana/alloy:v1.6.1
+    container_name: alloy
+    command:
+      - "run"
+      - "/etc/alloy/config.alloy"
+      - "--storage.path=/var/lib/alloy/data"
+      - "--server.http.listen-addr=127.0.0.1:12345"
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # The Tier0 zeus runtime runs under launchd, so its log file needs a
+      # bind mount; Docker API discovery only covers containers.
+      - /Users/jiangfeng/000mycodes/zeus/data/logs:/var/log/zeus:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on:
+      - loki
     networks: [tier0-net]
     restart: unless-stopped
     logging: *default-logging
@@ -120,3 +164,5 @@ volumes:
   tempo-data:
   prometheus-data:
   grafana-data:
+  loki-data:
+  alloy-data:

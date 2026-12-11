@@ -1273,6 +1273,12 @@
               "title": "Explore traces",
               "url": "http://127.0.0.1:8711/explore?orgId=1&left=%5B%22now-1h%22,%22now%22%5D",
               "targetBlank": true
+            },
+            {
+              "title": "本次 run 日志",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+              "targetBlank": true,
+              "icon": "doc"
             }
           ]
         },
@@ -1339,6 +1345,12 @@
               "title": "Runbook",
               "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
+            },
+            {
+              "title": "本次 run 日志",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+              "targetBlank": true,
+              "icon": "doc"
             }
           ]
         },
@@ -1419,6 +1431,12 @@
               "title": "Runbook",
               "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
+            },
+            {
+              "title": "本次 run 日志",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+              "targetBlank": true,
+              "icon": "doc"
             }
           ]
         },
@@ -1558,6 +1576,12 @@
               "title": "Runbook",
               "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
+            },
+            {
+              "title": "本次 run 日志",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+              "targetBlank": true,
+              "icon": "doc"
             }
           ]
         },
@@ -1654,6 +1678,12 @@
               "title": "Runbook",
               "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
+            },
+            {
+              "title": "本次 run 日志",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+              "targetBlank": true,
+              "icon": "doc"
             }
           ]
         },
@@ -1757,8 +1787,52 @@
               "title": "Runbook",
               "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
               "targetBlank": true
+            },
+            {
+              "title": "本次 run 日志",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+              "targetBlank": true,
+              "icon": "doc"
             }
           ]
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Loki {container=\"zeus\"}，容器 stdout。zeus 只在 run/hook 时打日志，没有 run 的时段为空——看启动日志把时间范围拉到 7d（保留期上限）。审计/决策事实在 audit.jsonl，不进日志。",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 22
+          },
+          "id": 20,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "editorMode": "code",
+              "expr": "{container=\"zeus\"}",
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "title": "zeus 日志（容器 stdout）",
+          "type": "logs"
         }
       ],
       "repeat": null,
@@ -1769,6 +1843,12 @@
           "title": "Runbook",
           "url": "https://github.com/bayernjf/argus/blob/dev/infra/ops/docs/runbook.md#zeus",
           "targetBlank": true
+        },
+        {
+          "title": "本次 run 日志",
+          "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22zeus%22%3A%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bcontainer%3D%5C%22zeus%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+          "targetBlank": true,
+          "icon": "doc"
         }
       ]
     },
@@ -3641,6 +3721,6 @@
   "timezone": "browser",
   "title": "Tier0 可观测性总览",
   "uid": "tier0-overview",
-  "version": 15,
+  "version": 16,
   "weekStart": ""
 }

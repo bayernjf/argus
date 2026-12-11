@@ -11,12 +11,44 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 | `tempo` | 本地 trace 存储（monolithic，磁盘卷 `tempo-data`，保留 7 天） | 8713 查询 API |
 | `prometheus` | 本地指标后端（scrape collector 的 exporter + blackbox 探针），磁盘卷 `prometheus-data` | 8712 |
 | `blackbox` | HTTP 探针（8 个运行时组件的 `/metrics` + 8 个组件的 16 条关键读路径） | 仅网格内 9115 |
-| `grafana` | 看板（数据源置备指向 Prometheus + Tempo），磁盘卷 `grafana-data` | 8711 |
+| `grafana` | 看板（数据源置备指向 Prometheus + Tempo + Loki），磁盘卷 `grafana-data` | 8711 |
+| `loki` | 本地日志存储（单进程、filesystem、保留 7 天、卷 `loki-data`） | 8710 查询/推送 API |
+| `alloy` | 容器日志采集（走 Docker API 读容器 stdout，推 Loki；只挂只读 socket） | 仅网格内 |
 
 全部容器接入既有的 `tier0-net`，业务容器用服务名 `otel-collector:4317/4318` 上报；
 主机进程用 `http://127.0.0.1:8715`。
 
 指标标签模型：`exported_job` 是 5 个有指标的产品（loom-backend、atlas、zeus、model-hub、commerce）；`component` 是 8 个运行时组件，commerce 的四个组件共享 `exported_job="commerce"`。
+
+## 日志（2026-12-10，T0-M5）
+
+日志有两条入口，落同一个 Loki，查询面只有一个：
+
+1. **容器 stdout → Alloy → Loki**（主路径）。Alloy 通过 Docker API 读容器日志，而不是读
+   日志文件——Docker Desktop for macOS 的容器日志在虚拟机里，宿主机挂不到，所以 promtail
+   那类文件式方案在本机不成立。标签只有 `container` / `compose_project` / `service` / `job`，
+   不把日志正文解析成标签，避免凭证或订单号变成索引键；`alloy`、`loki` 自身被 drop。
+2. **应用 OTLP 日志 → otel-collector → Loki**（`otlphttp/loki` exporter，Loki `/otlp` 端点）。
+   服务自己发 log record 时走这条，和 trace/metrics 同一个 collector 入口。
+
+**边界**：Loki 只存"应用日志"，保留 7 天（`limits_config.retention_period=168h`，compactor 删）。
+审计/决策事实不进 Loki——zeus `audit.jsonl`、atlas `audit.py`、commerce `event-log`、
+auriga 会话事件仍是各产品自己的 append-only 存储，Loki 只做只读关联（日志里带 trace id 时
+Grafana 的 `TraceID` 派生字段可一跳到 Tempo）。
+
+```bash
+# Loki 就绪 + 已索引的容器
+curl -s http://127.0.0.1:8710/ready
+curl -s http://127.0.0.1:8710/loki/api/v1/label/container/values | python3 -m json.tool | head
+
+# 查某个产品的日志（Grafana 里等价于 {container="zeus"}）
+curl -s -G http://127.0.0.1:8710/loki/api/v1/query_range \
+  --data-urlencode 'query={container="zeus"}' --data-urlencode 'limit=20'
+```
+
+**已知取舍**：Alloy 首次接入（或重建 `alloy-data` 卷）会把每个容器现存的历史日志读一遍，
+超过保留期（168h）的行会被 Loki 拒收并在 alloy 日志里报 `entry too far behind`；这是一次性
+噪音，不影响新日志。ingester 的 `max_chunk_age` 已放宽到 168h 以接受窗口内的回填。
 
 ## 值班入口（2026-12-01 起）
 
@@ -26,6 +58,10 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
   8 个组件行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（产品 / 组件）」表覆盖 8 个组件。
   `Service` 变量按 5 个有指标的产品过滤，选 `commerce` 会聚合四个组件；`Trace Service` 单独按组件名过滤，因为 trace 的 `service.name` 仍是运行时组件名。底部「逐路由 HTTP 探针（关键读路径）」，
   覆盖 8 个运行时组件的 health/read 两条路径。
+- **zeus 日志入口（2026-12-10）**：总览里 zeus 行展开后有「zeus 日志（容器 stdout）」面板（Loki
+  `{container="zeus"}`），该行与 6 个面板各带一个「本次 run 日志」链接，点了直接进 Explore 的同一查询。
+  注意 zeus 只在 run / hook 时打日志，没跑的时段面板是空的——要看启动日志把时间范围拉到 7d；审计/决策
+  事实仍在 `audit.jsonl`，不在 Loki。
 - **移动值班**：`http://127.0.0.1:8711/d/tier0-mobile`（390px 宽验收，单列 6 面板；
   桌面总览顶部「移动值班视图」可跳转）。
 - **Runbook**：`docs/runbook.md`，看板顶部 `Tier0 Runbook`、每个服务面板的
@@ -61,7 +97,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 ```bash
 cd ~/000mycodes/argus/infra/ops
 docker compose up -d          # 起 otel-collector + tempo（镜像已在本地）
-./smoke-test.sh               # 阶段 1 验收：发一条 trace 并从 Tempo 读回
+./smoke-test.sh               # 验收：trace 存 Tempo 可读回 + 日志链路（Loki 有容器与条目）
 ```
 
 停止：`docker compose down`（保留数据）；清空：`docker compose down -v`。

@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 活跃待办以仓根 [`../../handoff.md`](../../handoff.md) 的 `## 待办登记（标准）` 为唯一入口；本表只保留模块级完成记录，详细背景见下方原有章节。
-> 最近同步：2026-12-09
+> 最近同步：2026-12-11
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -14,6 +14,9 @@
 | OB-05 | commerce 四端点统一到 commerce 产品标签 | done | p2 | self | collector 用单个 `job_name=commerce` 抓四个组件，`component` 保留 `commerce-os` / `growth-os` / `growth-agent` / `ops-console`；blackbox 的 `service` 统一为 `commerce`；看板 `Service` 6 产品，`Trace Service` 保留组件映射；`tier0-service-down` 按产品计数 | `infra/ops/otel/collector-config.yaml`、`infra/ops/prometheus/prometheus.yml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-05 |
 | OB-06 | agent-world 退出监控、抓取目标改容器真名 | done | p2 | self | 删 agent-world 的 collector job、1 条 `/metrics` 探针、2 条路由探针与 3 条告警（14→11）；8 个 target 由 compose 别名改为容器真名（`infra-backend-1`、`atlas-atlas-1`、`commerce-os-commerce-os-1`、`growth-agent-orchestrator-1` 等）；agent-world 容器已 `compose stop`（保留卷）；实测 `up==1` 33、`probe_success` 24/24 | `infra/ops/otel/collector-config.yaml`、`infra/ops/prometheus/prometheus.yml`、`infra/ops/grafana/dashboards/tier0-overview.json` | 2026-12-09 |
 | OB-07 | OTLP 内部端口回归修复 | done | p1 | self | `a1417d4` 误把 collector 内部监听 4317/4318 与 tempo exporter 端点一并改成 8714/8715，trace 链路断（`smoke-test.sh` rc=52、日志 `tempo:8714 connection refused`）；回改为 4317/4318 与 `tempo:4317`，宿主映射 8714/8715→4317/4318 不变；`smoke-test.sh` PASS | `infra/ops/otel/collector-config.yaml` | 2026-12-09 |
+| OB-08 | 日志链路（Loki + Alloy） | done | p2 | self | `loki`（3.5.0，`127.0.0.1:8710`，filesystem 卷 + 7 天保留 + compactor）与 `alloy`（v1.6.1，Docker API 读容器 stdout，只读 socket）入栈；collector 增加 `logs` pipeline（`otlphttp/loki` → `loki:3100/otlp`）；Grafana 增加 Loki 数据源与 `TraceID` 派生字段。实测：34 个容器已索引、`{container="zeus"}` 可查回启动日志、OTLP 合成日志 `t0m5.otlp.smoke` 端到端可查；`./smoke-test.sh` 新增第 3 段并 PASS。macOS 上无法做文件式采集（日志在 Docker Desktop VM 内），故用 Alloy 走 Docker API | `infra/ops/loki/loki-config.yaml`、`infra/ops/alloy/config.alloy`、`infra/ops/docker-compose.yml` | 2026-12-10 |
+| OB-09 | zeus 日志入口（看板 → Explore） | done | p2 | self | `tier0-overview` 的 zeus 折叠行新增日志面板 id 20（loki `{container="zeus"}`，带空态说明），行标题 + 6 个既有面板各加「本次 run 日志」链接（Explore `panes` 格式，loki uid，now-3h）；Grafana 热加载后经 API 复核：nested 7 面板、7 处链接、`/explore?...` 返回 200 且 panes 可解析。**2026-12-11 出数验证**：launchd zeus 的 `data/logs/{serve,daily}.log` 由 Alloy file tail 进 Loki（`job=zeus-host`，沿用 `container=zeus` 标签）；`b-014` 实跑后 `{container="zeus"}` 可查 09:45 段，面板不再空 | `infra/ops/grafana/dashboards/tier0-overview.json`、`infra/ops/alloy/config.alloy`、`infra/ops/docker-compose.yml` | 2026-12-11 |
+| OB-10 | zeus 指标接真身（T0-M4） | done | p1 | self | collector 原抓 `zeus:8787`（demo 容器，12-07 后无 run），与 Tier0 实际运行体（launchd 8790）不是同一个；改为 `host.docker.internal:8790` 并给 collector 加 `host-gateway`。zeus 侧把 org run 接到 `ConcurrencyMetrics`（task id 作 branch key、runtime 作 executor 标签，review 停车算 completed）。`b-014` 真跑后 Prometheus 七条查询全部有 series：`zeus_up=1`、`in_flight=0`（peak 1）、`queue/refused=0`、`completed rate>0`、`auriga failure_rate=0`、`auriga p95=10453ms`；Loki 同段时间内有启动与 run 日志 | `infra/ops/otel/collector-config.yaml`、`infra/ops/docker-compose.yml`、zeus `1ba5d10` | 2026-12-11 |
 <!-- /tier:todos -->
 
 ### 已完成（历史）
@@ -42,7 +45,8 @@
 - **形态**：本地可观测性栈（集中式 Grafana），全容器方案为主用、主机二进制 fallback 备用。
   全部 loopback 绑定、稳态零外部网络调用、零外部费用。
 - **组件**：otel-collector（OTLP + 指标 scrape）、tempo（trace 存储，保留 7 天）、
-  prometheus（指标后端）、grafana（看板 + 告警）。
+  prometheus（指标后端）、grafana（看板 + 告警）、loki（日志存储，保留 7 天）、
+  alloy（容器日志采集，走 Docker API）。
 
 ## 阶段进度（1–9 全部闭环，明细见 README）
 

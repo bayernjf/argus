@@ -8,7 +8,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。
-> 最近同步：2026-12-09
+> 最近同步：2026-12-11
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -62,13 +62,14 @@
   [`docs/handoff-archive-2026-12-09.md`](docs/handoff-archive-2026-12-09.md)（冻结只读）。
 - 当前结论与关键读数见 `## 当前状态`；需要原始读数、截图路径或逐条验收明细时查归档。
 
-## 最近变更（5 条）
+## 最近变更（6 条）
 
-1. 2026-12-09 `ops`：agent-world 退出监控（告警 14→11）、抓取目标改容器真名；顺带修复 `a1417d4` 造成的 OTLP 内部端口回归，`smoke-test.sh` PASS。
-2. 2026-12-09 `a8166db`：`dev` 合入 `main` 发布，两分支同点。
-3. 2026-12-09 `fc15143`：FR-12 改为 planned 并新增 AR-05，PRD 记录延后范围。
-4. 2026-12-09 `2e25cf6`：模块 handoff 改名 Argus Ops、修证据路径、OB-02 去重。
-5. 2026-12-08 `a1417d4`：ops 宿主端口对齐 8700 带（Grafana 8711 等；内部端口回归见第 1 条）。
+1. 2026-12-11 `ops`：T0-M4 接通——collector 抓取目标从 demo 容器 `zeus:8787` 改为 launchd 真身 `host.docker.internal:8790`（加 `host-gateway`），zeus 把 board-card org run 接进 `ConcurrencyMetrics`；`b-014` 实跑后 6 面板全部有 series（auriga p95 10453ms、failure 0），launchd 日志经 Alloy file tail 进 Loki。详见 `infra/ops/handoff.md` OB-09/OB-10。
+2. 2026-12-10 `ops`：日志链路入栈——`loki` 3.5.0 + `alloy` v1.6.1（Docker API 读容器 stdout）、collector 加 `logs` pipeline、Grafana 加 Loki 数据源与 TraceID 派生字段；`smoke-test.sh` 增日志段并 PASS（34 容器入索引）。
+3. 2026-12-09 `ops`：agent-world 退出监控（告警 14→11）、抓取目标改容器真名；顺带修复 `a1417d4` 造成的 OTLP 内部端口回归，`smoke-test.sh` PASS。
+4. 2026-12-09 `a8166db`：`dev` 合入 `main` 发布，两分支同点。
+5. 2026-12-09 `fc15143`：FR-12 改为 planned 并新增 AR-05，PRD 记录延后范围。
+6. 2026-12-09 `2e25cf6`：模块 handoff 改名 Argus Ops、修证据路径、OB-02 去重。
 
 ## 未接线
 
