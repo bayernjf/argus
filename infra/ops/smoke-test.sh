@@ -56,4 +56,25 @@ if [ -z "$found" ]; then
   echo "FAIL: trace $TRACE_ID not retrievable from Tempo" >&2; exit 1
 fi
 echo "    trace stored and queryable"
-echo "PASS: OTel phase-1 path verified (trace $TRACE_ID)"
+
+# Phase 3 (T0-M5): logs path. Proves Alloy is reading container logs through the
+# Docker API and Loki is serving them back. Any indexed container plus one
+# readable entry in the retention window is enough — this checks the plumbing,
+# not who logged what.
+LOKI="http://127.0.0.1:8710"
+echo "3/3 verifying log pipeline (docker -> alloy -> loki)"
+containers="$(curl -s "$LOKI/loki/api/v1/label/container/values" \
+  | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["data"]))' 2>/dev/null || echo 0)"
+if [ "${containers:-0}" -lt 1 ]; then
+  echo "FAIL: Loki has no container label values (alloy not shipping?)" >&2; exit 1
+fi
+start_ns="$(( ($(date +%s) - 7*86400) * 1000000000 ))"
+entries="$(curl -s -G "$LOKI/loki/api/v1/query_range" \
+  --data-urlencode 'query={container=~".+"}' --data-urlencode 'limit=1' \
+  --data-urlencode "start=$start_ns" \
+  | python3 -c 'import json,sys; r=json.load(sys.stdin)["data"]["result"]; print(sum(len(s["values"]) for s in r))' 2>/dev/null || echo 0)"
+if [ "${entries:-0}" -lt 1 ]; then
+  echo "FAIL: Loki returned no log entries in the last 7d" >&2; exit 1
+fi
+echo "    $containers containers indexed, entries readable"
+echo "PASS: OTel phase-1 trace path + log pipeline verified (trace $TRACE_ID)"

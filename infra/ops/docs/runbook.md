@@ -16,15 +16,8 @@ curl -fsS http://127.0.0.1:8711/api/health
 
 - 指标缺失先查 Prometheus `Status → Targets`，再查 collector 日志里的 `Scrape job`。
 - 告警规则改动后必须 `docker compose restart grafana`（规则不热加载）；看板 JSON 10s 热加载。
-- 9 个运行时组件都由 otel-collector 抓取，Prometheus `up{exported_job=...}` 是统一存活口径；`exported_job` 是产品（6 个），`component` 是运行时组件（9 个），commerce 的四个组件共享 `exported_job="commerce"`。告警 `tier0-service-down` 按产品计数；看板 `Service` 变量按 6 个产品过滤，`Trace Service` 单独按组件名过滤。
+- 8 个运行时组件都由 otel-collector 抓取，Prometheus `up{exported_job=...}` 是统一存活口径；`exported_job` 是产品（5 个），`component` 是运行时组件（8 个），commerce 的四个组件共享 `exported_job="commerce"`。告警 `tier0-service-down` 按产品计数；看板 `Service` 变量按 5 个产品过滤，`Trace Service` 单独按组件名过滤。
 - 发布后在 Grafana 打 annotation：`./scripts/mark-deploy.sh <service> <version>`。
-
-## agent-world
-
-- 指标：`http_requests_total{status}`、`http_request_duration_ms_bucket`、`runs_*`、`runs_cost_usd_total`。
-- 存活口径：`up{exported_job="agent-world"}`（collector 抓取时生成）。
-- 排查：`docker logs --tail=100 agent-world`；HTTP 5xx 看 `http_requests_total{status=~"5.."}`，延迟看 P95 bucket，Run 失败看 `runs_failed_total/runs_total`。
-- 常见动作：先确认 `/metrics` 可抓，再查 API 依赖与 runner；不要直接重启正在跑的 Run。
 
 ## loom-backend
 
@@ -84,7 +77,7 @@ curl -fsS http://127.0.0.1:8711/api/health
 
 ## HTTP 探针
 
-`blackbox` 容器（`prom/blackbox-exporter:v0.25.0`）按 `prometheus.yml` 的 `blackbox-http` job 探测 9 个运行时组件的 `/metrics`：
+`blackbox` 容器（`prom/blackbox-exporter:v0.25.0`）按 `prometheus.yml` 的 `blackbox-http` job 探测 8 个运行时组件的 `/metrics`：
 
 - `probe_success`：1=HTTP 2xx，0=连接失败/非 200。
 - `probe_http_status_code`：实际 HTTP 状态码。
@@ -94,30 +87,27 @@ curl -fsS http://127.0.0.1:8711/api/health
 
 ### 逐路由探针（2026-12-02）
 
-`blackbox-route` job 用 `http_route` 模块探测 9 个运行时组件的关键读路径（每组件
-health + read 两条，共 18 条）：`probe_success`、`probe_http_status_code`、
+`blackbox-route` job 用 `http_route` 模块探测 8 个运行时组件的关键读路径（每组件
+health + read 两条，共 16 条）：`probe_success`、`probe_http_status_code`、
 `probe_duration_seconds` 都带 `service`（产品）、`component`（组件）与 `route` 标签。200/401/403 都算通过：
 401/403 是预期鉴权挑战，只有 5xx 或连接失败才失败。看板 panel 91 与移动看板
 「逐路由探针」按 `service + component + route` 展示。
 
 **口径边界**：这是边缘合成探针——它能证明某条路由当前返回 5xx/超时，但不等于
-应用内真实用户流量的 5xx 速率；真实逐路由 RED 仍只有 agent-world、loom-backend
+应用内真实用户流量的 5xx 速率；真实逐路由 RED 仍只有 loom-backend
 （暴露 `http_requests_total` 与 histogram）。不要用 `probe_*` 冒充业务请求量。
 
 ## 告警规则（2026-12-01）
 
-告警文件 `grafana/provisioning/alerting/rules.yml`，共 14 条；改完必须
+告警文件 `grafana/provisioning/alerting/rules.yml`，共 11 条；改完必须
 `docker compose restart grafana`。每条规则都带 `service`、`severity`、`runbook_url`
 和 `dashboard_url` 标签/注解。
 
 | 规则 UID | 服务 | 条件（5m 窗口） | 持续 |
 |---|---|---|---|
 | `tier0-service-down` | all | `count(up==0) > 0`，含 collector 抓取失败 | 1m |
-| `tier0-agent-world-http-5xx` | agent-world | 5xx > 0.05 req/s | 2m |
 | `tier0-loom-http-5xx` | loom-backend | 5xx > 0.05 req/s | 2m |
-| `tier0-agent-world-http-latency` | agent-world | P95 > 1000ms | 5m |
 | `tier0-loom-http-latency` | loom-backend | P95 > 1000ms（seconds bucket ×1000） | 5m |
-| `tier0-run-failed-spike` | agent-world | Run 失败率 > 50% | 5m |
 | `tier0-zeus-queue-backlog` | zeus | 队列深度 > 10 | 5m |
 | `tier0-ops-notify-failed` | ops-console | 近 5 分钟新增 failed 通知 > 0 | 1m |
 | `tier0-http-probe-down` | 按 `service` | `probe_success == 0`（HTTP 探针失败） | 1m |
@@ -127,8 +117,8 @@ health + read 两条，共 18 条）：`probe_success`、`probe_http_status_code
 | `tier0-route-probe-5xx` | 按 `service,route` | `probe_http_status_code >= 500` | 1m |
 | `tier0-route-probe-slow` | 按 `service,route` | `probe_duration_seconds > 2` | 5m |
 
-应用内真实流量 5xx/逐路由 RED 仍只覆盖 agent-world 与 loom-backend（只有这两项有
-`http_requests_total` / HTTP histogram）；其余 8 个服务现由 blackbox `/metrics`
+应用内真实流量 5xx/逐路由 RED 仍只覆盖 loom-backend（只有它暴露
+`http_requests_total` / HTTP histogram）；其余 7 个组件现由 blackbox `/metrics`
 探针 + `blackbox-route` 关键读路径探针覆盖可用性、状态码与端到端耗时。边缘探针
 不伪造应用内真实 5xx 速率，口径见上节。`NoData` 不触发，避免无流量时误报。
 

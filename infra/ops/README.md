@@ -7,39 +7,75 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 
 | 容器 | 作用 | 端口（仅 127.0.0.1） |
 |---|---|---|
-| `otel-collector` | 收 OTLP（8714 gRPC / 8715 HTTP）、批处理、scrape 九个运行时组件的指标、转发（apollo 已于 2026-12-05 退役） | 8714 / 8715 |
+| `otel-collector` | 收 OTLP（8714 gRPC / 8715 HTTP）、批处理、scrape 八个运行时组件的指标、转发（apollo 2026-12-05、agent-world 2026-12-09 退役） | 8714 / 8715 |
 | `tempo` | 本地 trace 存储（monolithic，磁盘卷 `tempo-data`，保留 7 天） | 8713 查询 API |
 | `prometheus` | 本地指标后端（scrape collector 的 exporter + blackbox 探针），磁盘卷 `prometheus-data` | 8712 |
-| `blackbox` | HTTP 探针（9 个运行时组件的 `/metrics` + 9 个组件的 18 条关键读路径） | 仅网格内 9115 |
-| `grafana` | 看板（数据源置备指向 Prometheus + Tempo），磁盘卷 `grafana-data` | 8711 |
+| `blackbox` | HTTP 探针（8 个运行时组件的 `/metrics` + 8 个组件的 16 条关键读路径） | 仅网格内 9115 |
+| `grafana` | 看板（数据源置备指向 Prometheus + Tempo + Loki），磁盘卷 `grafana-data` | 8711 |
+| `loki` | 本地日志存储（单进程、filesystem、保留 7 天、卷 `loki-data`） | 8710 查询/推送 API |
+| `alloy` | 容器日志采集（走 Docker API 读容器 stdout，推 Loki；只挂只读 socket） | 仅网格内 |
 
 全部容器接入既有的 `tier0-net`，业务容器用服务名 `otel-collector:4317/4318` 上报；
 主机进程用 `http://127.0.0.1:8715`。
 
-指标标签模型：`exported_job` 是 6 个有指标的产品（agent-world、loom-backend、atlas、zeus、model-hub、commerce）；`component` 是 9 个运行时组件，commerce 的四个组件共享 `exported_job="commerce"`。
+指标标签模型：`exported_job` 是 5 个有指标的产品（loom-backend、atlas、zeus、model-hub、commerce）；`component` 是 8 个运行时组件，commerce 的四个组件共享 `exported_job="commerce"`。
+
+## 日志（2026-12-10，T0-M5）
+
+日志有两条入口，落同一个 Loki，查询面只有一个：
+
+1. **容器 stdout → Alloy → Loki**（主路径）。Alloy 通过 Docker API 读容器日志，而不是读
+   日志文件——Docker Desktop for macOS 的容器日志在虚拟机里，宿主机挂不到，所以 promtail
+   那类文件式方案在本机不成立。标签只有 `container` / `compose_project` / `service` / `job`，
+   不把日志正文解析成标签，避免凭证或订单号变成索引键；`alloy`、`loki` 自身被 drop。
+2. **应用 OTLP 日志 → otel-collector → Loki**（`otlphttp/loki` exporter，Loki `/otlp` 端点）。
+   服务自己发 log record 时走这条，和 trace/metrics 同一个 collector 入口。
+
+**边界**：Loki 只存"应用日志"，保留 7 天（`limits_config.retention_period=168h`，compactor 删）。
+审计/决策事实不进 Loki——zeus `audit.jsonl`、atlas `audit.py`、commerce `event-log`、
+auriga 会话事件仍是各产品自己的 append-only 存储，Loki 只做只读关联（日志里带 trace id 时
+Grafana 的 `TraceID` 派生字段可一跳到 Tempo）。
+
+```bash
+# Loki 就绪 + 已索引的容器
+curl -s http://127.0.0.1:8710/ready
+curl -s http://127.0.0.1:8710/loki/api/v1/label/container/values | python3 -m json.tool | head
+
+# 查某个产品的日志（Grafana 里等价于 {container="zeus"}）
+curl -s -G http://127.0.0.1:8710/loki/api/v1/query_range \
+  --data-urlencode 'query={container="zeus"}' --data-urlencode 'limit=20'
+```
+
+**已知取舍**：Alloy 首次接入（或重建 `alloy-data` 卷）会把每个容器现存的历史日志读一遍，
+超过保留期（168h）的行会被 Loki 拒收并在 alloy 日志里报 `entry too far behind`；这是一次性
+噪音，不影响新日志。ingester 的 `max_chunk_age` 已放宽到 168h 以接受窗口内的回填。
 
 ## 值班入口（2026-12-01 起）
 
 - **看板**：`http://127.0.0.1:8711/d/tier0-overview`（admin/admin，或 env 覆盖）。
-  首屏是「全局健康 / 异常」行：9 个组件 `up` 表格（产品 + 组件两列）、不可用产品数、全局 5xx、活跃
+  首屏是「全局健康 / 异常」行：8 个组件 `up` 表格（产品 + 组件两列）、不可用产品数、全局 5xx、活跃
   Run/在途分支、累计 USD 成本、最近 Trace（table，Trace ID 可点开 Explore）；下方
-  9 个组件行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（产品 / 组件）」表覆盖 9 个组件。
-  `Service` 变量按 6 个有指标的产品过滤，选 `commerce` 会聚合四个组件；`Trace Service` 单独按组件名过滤，因为 trace 的 `service.name` 仍是运行时组件名。底部「逐路由 HTTP 探针（关键读路径）」，
-  覆盖 9 个运行时组件的 health/read 两条路径。
+  8 个组件行默认折叠，commerce 的四个组件以 `commerce / <component>` 分组；底部「HTTP 探针（产品 / 组件）」表覆盖 8 个组件。
+  `Service` 变量按 5 个有指标的产品过滤，选 `commerce` 会聚合四个组件；`Trace Service` 单独按组件名过滤，因为 trace 的 `service.name` 仍是运行时组件名。底部「逐路由 HTTP 探针（关键读路径）」，
+  覆盖 8 个运行时组件的 health/read 两条路径。
+- **zeus 日志入口（2026-12-10）**：总览里 zeus 行展开后有「zeus 日志（容器 stdout）」面板（Loki
+  `{container="zeus"}`），该行与 6 个面板各带一个「本次 run 日志」链接，点了直接进 Explore 的同一查询。
+  注意 zeus 只在 run / hook 时打日志，没跑的时段面板是空的——要看启动日志把时间范围拉到 7d；审计/决策
+  事实仍在 `audit.jsonl`，不在 Loki。
 - **移动值班**：`http://127.0.0.1:8711/d/tier0-mobile`（390px 宽验收，单列 6 面板；
   桌面总览顶部「移动值班视图」可跳转）。
 - **Runbook**：`docs/runbook.md`，看板顶部 `Tier0 Runbook`、每个服务面板的
   Runbook / Explore traces 链接都指向对应锚点。
-- **告警**：`grafana/provisioning/alerting/rules.yml` 共 14 条（`tier0-service-down`
-  + agent-world/loom 的 5xx 与 P95 + Run 失败率 + zeus 队列 + ops-console 通知失败
+- **告警**：`grafana/provisioning/alerting/rules.yml` 共 11 条（`tier0-service-down`
+  + loom 的 5xx 与 P95 + zeus 队列 + ops-console 通知失败
   + blackbox 的 `/metrics` 探针 down/5xx/延迟 + 逐路由探针 down/5xx/延迟）。每条带
   `severity` 标签和 `runbook_url`/`threshold` 注解；`NoData` 不触发。
   改规则后必须 `docker compose restart grafana`，改看板 JSON 10s 热加载。
 - **发布标注**：`./scripts/mark-deploy.sh <service> <version>` 调 Grafana
   `/api/annotations` 写 `deploy` 标签，看板 `Deployments` 图层显示。
 - **验收**：`curl -u admin:admin http://127.0.0.1:8711/api/health`；Prometheus
-  `up{exported_job=...}` 全部为 1（6 个产品 / 9 个组件）；
-  Grafana `/api/v1/provisioning/alert-rules` 返回 14 条；`blackbox-route` 18 个 target
+  `up{exported_job=...}` 全部为 1（5 个产品 / 8 个组件）；
+  Grafana `/api/v1/provisioning/alert-rules` 返回 11 条；`blackbox-route` 16 个 target
   全部 `probe_success=1`（200/401 均按预期）。
 
 
@@ -61,7 +97,7 @@ OTel 统一可观测性方案（`bayjf/docs/tier0/OTel统一可观测性方案-2
 ```bash
 cd ~/000mycodes/argus/infra/ops
 docker compose up -d          # 起 otel-collector + tempo（镜像已在本地）
-./smoke-test.sh               # 阶段 1 验收：发一条 trace 并从 Tempo 读回
+./smoke-test.sh               # 验收：trace 存 Tempo 可读回 + 日志链路（Loki 有容器与条目）
 ```
 
 停止：`docker compose down`（保留数据）；清空：`docker compose down -v`。
@@ -116,7 +152,7 @@ cd ~/000mycodes/argus/infra/ops
   （宿主 3000 被占用），管理员口令默认可经 `GRAFANA_ADMIN_PASSWORD` 覆盖。
   访问 `http://127.0.0.1:8711`（admin / admin，或按 env 覆盖值）。
 - 阶段 6（**2026-11-15 完成**）：Grafana 内置告警（unified alerting，无需额外
-  Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`；2026-12-01 扩为 8 条、2026-12-02 扩为 14 条，见「值班入口」）：
+  Alertmanager 容器）。文件式置备三条规则（`grafana/provisioning/alerting/rules.yml`；2026-12-01 扩为 8 条、2026-12-02 扩为 14 条，2026-12-09 agent-world 退役后收缩为 11 条，见「值班入口」）：
   ① agent-world `/metrics` 抓取失败（up=0，critical）② 5xx 速率异常（warning）
   ③ Run 失败率异常（warning）。接触点（`contact-points.yml`）为单一 webhook，默认
   指向本地 loopback 假接收端 `scripts/fake-alert-receiver.mjs`（:9099），真实外部渠道

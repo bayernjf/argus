@@ -1,7 +1,7 @@
 # Prometheus — the local metrics backend (OTel plan phase 4).
 #
 # It scrapes the collector's Prometheus exporter (port 8889) and runs blackbox
-# HTTP probes against all nine live Tier0 service endpoints. Single metrics backend for the
+# HTTP probes against all eight live Tier0 service endpoints. Single metrics backend for the
 # stack, no external dial-out.
 global:
   scrape_interval: 15s
@@ -20,21 +20,19 @@ scrape_configs:
     params:
       module: [http_2xx]
     static_configs:
-      - targets: ["http://agent-world:8791/metrics"]
-        labels: { service: agent-world, component: agent-world }
-      - targets: ["http://backend:8000/metrics"]
+      - targets: ["http://infra-backend-1:8000/metrics"]
         labels: { service: loom-backend, component: loom-backend }
-      - targets: ["http://atlas:8000/metrics"]
+      - targets: ["http://atlas-atlas-1:8000/metrics"]
         labels: { service: atlas, component: atlas }
       - targets: ["http://zeus:8787/metrics"]
         labels: { service: zeus, component: zeus }
-      - targets: ["http://commerce-os:8787/metrics"]
+      - targets: ["http://commerce-os-commerce-os-1:8787/metrics"]
         labels: { service: commerce, component: commerce-os }
       - targets: ["http://growth-os:8788/metrics"]
         labels: { service: commerce, component: growth-os }
       - targets: ["http://model-hub:8791/metrics"]
         labels: { service: model-hub, component: model-hub }
-      - targets: ["http://orchestrator:8790/metrics"]
+      - targets: ["http://growth-agent-orchestrator-1:8790/metrics"]
         labels: { service: commerce, component: growth-agent }
       - targets: ["http://ops-console:3022/metrics"]
         labels: { service: commerce, component: ops-console }
@@ -55,25 +53,21 @@ scrape_configs:
     params:
       module: [http_route]
     static_configs:
-      - targets: ["http://agent-world:8791/api/health"]
-        labels: { service: agent-world, component: agent-world, route: /api/health, probe: health }
-      - targets: ["http://agent-world:8791/api/v1/dashboard"]
-        labels: { service: agent-world, component: agent-world, route: /api/v1/dashboard, probe: read }
-      - targets: ["http://backend:8000/healthz"]
+      - targets: ["http://infra-backend-1:8000/healthz"]
         labels: { service: loom-backend, component: loom-backend, route: /healthz, probe: health }
-      - targets: ["http://backend:8000/openapi.json"]
+      - targets: ["http://infra-backend-1:8000/openapi.json"]
         labels: { service: loom-backend, component: loom-backend, route: /openapi.json, probe: read }
-      - targets: ["http://atlas:8000/api/health"]
+      - targets: ["http://atlas-atlas-1:8000/api/health"]
         labels: { service: atlas, component: atlas, route: /api/health, probe: health }
-      - targets: ["http://atlas:8000/openapi.json"]
+      - targets: ["http://atlas-atlas-1:8000/openapi.json"]
         labels: { service: atlas, component: atlas, route: /openapi.json, probe: read }
       - targets: ["http://zeus:8787/healthz"]
         labels: { service: zeus, component: zeus, route: /healthz, probe: health }
       - targets: ["http://zeus:8787/api/roster/public"]
         labels: { service: zeus, component: zeus, route: /api/roster/public, probe: read }
-      - targets: ["http://commerce-os:8787/healthz"]
+      - targets: ["http://commerce-os-commerce-os-1:8787/healthz"]
         labels: { service: commerce, component: commerce-os, route: /healthz, probe: health }
-      - targets: ["http://commerce-os:8787/api/v1/storefront/catalog"]
+      - targets: ["http://commerce-os-commerce-os-1:8787/api/v1/storefront/catalog"]
         labels: { service: commerce, component: commerce-os, route: /api/v1/storefront/catalog, probe: read }
       - targets: ["http://growth-os:8788/healthz"]
         labels: { service: commerce, component: growth-os, route: /healthz, probe: health }
@@ -83,9 +77,9 @@ scrape_configs:
         labels: { service: model-hub, component: model-hub, route: /healthz, probe: health }
       - targets: ["http://model-hub:8791/pub/v1/models"]
         labels: { service: model-hub, component: model-hub, route: /pub/v1/models, probe: read }
-      - targets: ["http://orchestrator:8790/healthz"]
+      - targets: ["http://growth-agent-orchestrator-1:8790/healthz"]
         labels: { service: commerce, component: growth-agent, route: /healthz, probe: health }
-      - targets: ["http://orchestrator:8790/metrics"]
+      - targets: ["http://growth-agent-orchestrator-1:8790/metrics"]
         labels: { service: commerce, component: growth-agent, route: /metrics, probe: read }
       - targets: ["http://ops-console:3022/healthz"]
         labels: { service: commerce, component: ops-console, route: /healthz, probe: health }
