@@ -30,9 +30,6 @@ swift run Argus
 
 ## Git
 
-- 本地工作分支：`dev`；`main` 通过 PR 合入，不直接提交。
-- 提交信息用英文 Conventional Commits，subject ≤ 50 字符，正文说明目的。
-- 每个提交只处理一个独立目的；不添加 AI co-author。
 - 不提交 `.build/`、DerivedData、真实截图、用户窗口内容或凭证。
 
 ## 文档
